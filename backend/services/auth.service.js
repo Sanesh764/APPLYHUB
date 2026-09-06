@@ -31,7 +31,9 @@ class AuthService {
    * Helper to generate a random digit OTP code
    */
   generateOTPCode(length = 6) {
-    return Math.floor(100000 + Math.random() * 900000).toString();
+    const min = Math.pow(10, length - 1);
+    const max = Math.pow(10, length) - 1;
+    return Math.floor(min + Math.random() * (max - min + 1)).toString();
   }
 
   /**

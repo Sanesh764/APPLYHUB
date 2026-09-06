@@ -62,7 +62,7 @@ const Register = () => {
         setSuccess(msg || "Registration successful! Please check your email to verify your account.");
         setFormData({ name: "", email: "", phone: "", password: "", confirmPassword: "" });
       } else {
-        const data = await registerPhone(formData.name, formData.email, formData.phone);
+        await registerPhone(formData.name, formData.email, formData.phone);
         setSuccess("Registration initiated. Sending OTP to your phone...");
         // Redirect to OTP verification after a short delay
         setTimeout(() => {

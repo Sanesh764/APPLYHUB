@@ -1,6 +1,5 @@
 const { GoogleGenerativeAI } = require("@google/generative-ai");
 const BaseProvider = require("./base.provider");
-const logger = require("../../../config/logger");
 
 class GeminiProvider extends BaseProvider {
   constructor() {

@@ -303,7 +303,7 @@ class JobAggregatorService {
             status: jobs.length > 0 ? "healthy" : "empty",
             count: jobs.length,
           };
-        } catch (err) {
+        } catch {
           return { name: provider.name, status: "error", count: 0 };
         }
       })

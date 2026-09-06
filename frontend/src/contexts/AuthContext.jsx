@@ -1,4 +1,4 @@
-import React, { createContext, useState, useEffect, useContext } from "react";
+import React, { createContext, useState, useEffect } from "react";
 import api, { setAccessToken } from "../services/api";
 
 const AuthContext = createContext(null);
@@ -19,7 +19,7 @@ export const AuthProvider = ({ children }) => {
         // Fetch user profile
         const userResponse = await api.get("/auth/me");
         setUser(userResponse.data.data.user);
-      } catch (err) {
+      } catch {
         // Silent fail: User is not logged in or cookie expired
         setAccessToken("");
         setUser(null);

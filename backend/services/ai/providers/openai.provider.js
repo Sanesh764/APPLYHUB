@@ -1,6 +1,5 @@
 const OpenAI = require("openai");
 const BaseProvider = require("./base.provider");
-const logger = require("../../../config/logger");
 
 class OpenAIProvider extends BaseProvider {
   constructor() {

@@ -19,8 +19,8 @@ router.get("/health", async (req, res, next) => {
   }
 });
 
-// POST /api/v1/ai/test - Send raw request prompt to active provider
-router.post("/test", async (req, res, next) => {
+// POST /api/v1/ai/test - Send raw request prompt to active provider (Protected)
+router.post("/test", protect, async (req, res) => {
   const { prompt } = req.body;
   if (!prompt) {
     return res.status(400).json({ success: false, message: "Prompt is required in body." });

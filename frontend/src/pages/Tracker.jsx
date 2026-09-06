@@ -1,9 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
 import api from "../services/api";
-import Card from "../components/ui/Card";
-import Button from "../components/ui/Button";
-import { FolderHeart, CheckSquare, Clock, Users, Gift, XCircle, ChevronRight, ChevronLeft, Calendar, FileText, Loader2 } from "lucide-react";
+import { FolderHeart, CheckSquare, Clock, Users, Gift, XCircle, ChevronRight, ChevronLeft, Calendar, Briefcase, Loader2 } from "lucide-react";
 
 const Tracker = () => {
   const [applications, setApplications] = useState([]);
@@ -19,28 +17,28 @@ const Tracker = () => {
     { id: "rejected", title: "Rejected", icon: <XCircle className="h-5 w-5 text-rose-400" /> },
   ];
 
-  const fetchApplications = async () => {
+  const fetchApplications = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.get("/applications");
-      setApplications(res.data.data.applications);
-    } catch (err) {
+      setApplications(res.data.data.applications || []);
+    } catch {
       setError("Failed to fetch applications pipeline.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchApplications();
-  }, []);
+  }, [fetchApplications]);
 
   const handleMoveStatus = async (appId, newStatus) => {
     try {
       setError("");
       await api.put(`/applications/${appId}/status`, { status: newStatus });
       fetchApplications();
-    } catch (err) {
+    } catch {
       setError("Failed to update status.");
     }
   };
@@ -112,37 +110,59 @@ const Tracker = () => {
                           No jobs in this stage.
                         </div>
                       ) : (
-                        colApps.map((app) => (
-                          <div key={app._id} className="bg-slate-950/60 border border-slate-900 rounded-xl p-4 flex flex-col gap-3 transition-all duration-300 hover:border-slate-800">
-                            {/* Card Header */}
-                            <div className="flex items-start gap-3">
-                              <img
-                                src={app.jobId.companyLogo}
-                                alt={app.jobId.companyName}
-                                className="h-9 w-9 rounded bg-slate-900 border border-slate-800 object-cover flex-shrink-0"
-                              />
-                              <div className="min-w-0 flex-1">
-                                <h4 className="font-bold text-xs md:text-sm text-white truncate" title={app.jobId.title}>
-                                  <Link to={`/jobs/${app.jobId._id || app.jobId.id || app.jobId}`} className="hover:text-blue-400 transition-colors">
-                                    {app.jobId.title}
-                                  </Link>
-                                </h4>
-                                <p className="text-[10px] text-slate-500 font-semibold mt-0.5 truncate">
-                                  {app.jobId.companyName}
-                                </p>
-                              </div>
-                            </div>
+                        colApps.map((app) => {
+                          const job = app.jobId || {};
+                          const title = job.title || "Job Application";
+                          const company = job.company || "Company";
+                          const logo = job.logo;
+                          const jobId = job._id || job.id || (typeof app.jobId === "string" ? app.jobId : "");
+                          const salaryText = typeof job.salary === "number"
+                            ? `$${Math.round(job.salary / 1000)}k`
+                            : typeof job.salary === "string" && job.salary.trim() && job.salary.toLowerCase() !== "not specified"
+                            ? job.salary
+                            : null;
 
-                            {/* Info row */}
-                            <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold border-t border-white/5 pt-2">
-                              <span className="flex items-center gap-1">
-                                <Calendar className="h-3 w-3" />
-                                {new Date(app.updatedAt).toLocaleDateString()}
-                              </span>
-                              {app.jobId.salary && (
-                                <span>${(app.jobId.salary / 1000).toFixed(0)}k</span>
-                              )}
-                            </div>
+                          return (
+                            <div key={app._id} className="bg-slate-950/60 border border-slate-900 rounded-xl p-4 flex flex-col gap-3 transition-all duration-300 hover:border-slate-800">
+                              {/* Card Header */}
+                              <div className="flex items-start gap-3">
+                                {logo ? (
+                                  <img
+                                    src={logo}
+                                    alt={company}
+                                    className="h-9 w-9 rounded bg-slate-900 border border-slate-800 object-cover flex-shrink-0"
+                                  />
+                                ) : (
+                                  <div className="h-9 w-9 rounded bg-slate-900 border border-slate-800 flex items-center justify-center flex-shrink-0 text-slate-500">
+                                    <Briefcase className="h-4 w-4" />
+                                  </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <h4 className="font-bold text-xs md:text-sm text-white truncate" title={title}>
+                                    {jobId ? (
+                                      <Link to={`/jobs/${jobId}`} className="hover:text-blue-400 transition-colors">
+                                        {title}
+                                      </Link>
+                                    ) : (
+                                      title
+                                    )}
+                                  </h4>
+                                  <p className="text-[10px] text-slate-400 font-semibold mt-0.5 truncate">
+                                    {company}
+                                  </p>
+                                </div>
+                              </div>
+
+                              {/* Info row */}
+                              <div className="flex items-center justify-between text-[10px] text-slate-500 font-semibold border-t border-white/5 pt-2">
+                                <span className="flex items-center gap-1">
+                                  <Calendar className="h-3 w-3" />
+                                  {new Date(app.updatedAt).toLocaleDateString()}
+                                </span>
+                                {salaryText && (
+                                  <span className="text-slate-300 font-medium">{salaryText}</span>
+                                )}
+                              </div>
 
                             {/* Actions / Move buttons */}
                             <div className="flex justify-between items-center bg-slate-900/40 rounded-lg p-1.5 border border-white/5 mt-1">
@@ -190,7 +210,8 @@ const Tracker = () => {
                               )}
                             </div>
                           </div>
-                        ))
+                        );
+                      })
                       )}
                     </div>
                   </div>

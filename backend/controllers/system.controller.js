@@ -66,9 +66,9 @@ class SystemController {
           .catch(() => "unhealthy"),
 
         // SMTP connection verification
-        emailService.transporter.verify()
-          .then(() => "healthy")
-          .catch(() => "unhealthy"),
+        (emailService.transporter
+          ? emailService.transporter.verify().then(() => "healthy").catch(() => "unhealthy")
+          : Promise.resolve("unconfigured")),
       ]);
 
       // MongoDB Status

@@ -322,9 +322,9 @@ class JobController {
         try {
           // Exclude AI-owned fields from scraper upsert
           const {
-            summary, preferredSkills, responsibilities,
-            companyWebsite, companySize, companyIndustry, companyDescription,
-            benefits, visaSponsorship, indiaEligible, isInternship, internshipDetails,
+            summary: _summary, preferredSkills: _preferredSkills, responsibilities: _responsibilities,
+            companyWebsite: _companyWebsite, companySize: _companySize, companyIndustry: _companyIndustry, companyDescription: _companyDescription,
+            benefits: _benefits, visaSponsorship: _visaSponsorship, indiaEligible: _indiaEligible, isInternship: _isInternship, internshipDetails: _internshipDetails,
             ...persistable
           } = job;
 

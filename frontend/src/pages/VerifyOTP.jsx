@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
-import { ShieldCheck, MessageSquare, ArrowLeft, RotateCw } from "lucide-react";
+import { ShieldCheck, ArrowLeft, RotateCw } from "lucide-react";
 
 const VerifyOTP = () => {
   const [code, setCode] = useState(new Array(6).fill(""));

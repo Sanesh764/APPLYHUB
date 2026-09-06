@@ -113,7 +113,7 @@ class CronService {
 
   /** AI-owned fields are preserved across refresh; never overwrite them here. */
   stripAiFields(job) {
-    const { summary, preferredSkills, ...rest } = job;
+    const { summary: _summary, preferredSkills: _preferredSkills, ...rest } = job;
     return rest;
   }
 }

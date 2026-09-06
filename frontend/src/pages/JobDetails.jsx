@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import api from "../services/api";
 import Card from "../components/ui/Card";
 import Button from "../components/ui/Button";
@@ -8,10 +8,8 @@ import {
   ArrowLeft,
   Briefcase,
   MapPin,
-  Clock,
   DollarSign,
   GraduationCap,
-  Building,
   Sparkles,
   CheckCircle,
   AlertTriangle,
@@ -19,13 +17,12 @@ import {
   Loader2,
   Bookmark,
   Share2,
-  Compass,
+  FileText,
   Link2,
 } from "lucide-react";
 
 const JobDetails = () => {
   const { jobId } = useParams();
-  const navigate = useNavigate();
 
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);

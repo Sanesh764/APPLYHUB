@@ -8,9 +8,6 @@ const useragent = require("express-useragent");
 const { apiLimiter } = require("./middleware/rateLimiter");
 const errorHandler = require("./middleware/errorHandler");
 const notFoundHandler = require("./middleware/notFound");
-const asyncHandler = require("./utils/asyncHandler");
-const { successResponse } = require("./utils/response");
-const { ValidationError } = require("./utils/errors");
 
 // Route imports
 const authRoutes = require("./routes/auth.routes");
@@ -78,41 +75,6 @@ app.use("/api/v1/applications", applicationRoutes);
 app.use("/api/v1/notifications", notificationRoutes);
 app.use("/api/v1/ai", aiRoutes);
 app.use("/api/v1/system", systemRoutes);
-
-// Temporary test route for SMTP validation
-app.post(
-  "/api/v1/test/email",
-  asyncHandler(async (req, res) => {
-    const { email } = req.body;
-    if (!email) {
-      throw new ValidationError("Email is required in request body.", "email");
-    }
-
-    const logger = require("./config/logger");
-    const emailService = require("./services/email.service");
-
-    logger.info(`SMTP Test: Attempting to send test email to ${email}...`);
-
-    // Any send failure propagates to the central handler (message masked in prod).
-    await emailService.sendMail({
-      to: email,
-      subject: "ApplyHub SMTP Test",
-      text: "Hello,\n\nThis is a test email from ApplyHub.\n\nIf you received this email, SMTP has been configured successfully.\n\nRegards,\nApplyHub Team",
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 600px; border: 1px solid #e0e0e0; border-radius: 8px;">
-          <h2 style="color: #2563eb;">ApplyHub SMTP Test</h2>
-          <p>Hello,</p>
-          <p>This is a test email from ApplyHub.</p>
-          <p>If you received this email, SMTP has been configured successfully.</p>
-          <hr style="border: 0; border-top: 1px solid #eee; margin: 20px 0;" />
-          <p style="font-size: 11px; color: #999;">Regards,<br>ApplyHub Team</p>
-        </div>
-      `,
-    });
-
-    return successResponse(res, `SMTP Test Successful. Email sent to ${email}`);
-  })
-);
 
 // Health check endpoint
 app.get("/health", (req, res) => {

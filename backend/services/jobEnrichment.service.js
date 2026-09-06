@@ -1,5 +1,3 @@
-const logger = require("../config/logger");
-
 /**
  * -----------------------------------------------------------------------------
  * Job Enrichment Service (deterministic, no LLM)

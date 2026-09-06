@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
@@ -13,7 +13,6 @@ const ForgotPassword = () => {
   const [success, setSuccess] = useState("");
 
   const { forgotPassword } = useAuth();
-  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();

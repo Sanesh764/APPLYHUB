@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
-import { ShieldAlert, KeyRound, ArrowRight } from "lucide-react";
+import { KeyRound, ArrowRight } from "lucide-react";
 
 const ResetPassword = () => {
   const [searchParams] = useSearchParams();
@@ -16,17 +16,12 @@ const ResetPassword = () => {
     confirmPassword: "",
   });
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
   const email = searchParams.get("email");
   const token = searchParams.get("token");
 
-  useEffect(() => {
-    if (!email || !token) {
-      setError("Invalid recovery link. Missing email or validation token.");
-    }
-  }, [email, token]);
+  const [error, setError] = useState(() => (!email || !token ? "Invalid recovery link. Missing email or validation token." : ""));
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;

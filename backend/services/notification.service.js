@@ -122,20 +122,21 @@ class NotificationService {
       const user = await User.findById(userId);
       if (!user || !user.email) return;
 
+      const companyName = job.company || "Company";
       const subject = status === "applied" 
-        ? `ApplyHub: Application Submitted - ${job.companyName}`
-        : `ApplyHub: Application Package Prepared - ${job.companyName}`;
+        ? `ApplyHub: Application Submitted - ${companyName}`
+        : `ApplyHub: Application Package Prepared - ${companyName}`;
 
       const statusBadgeColor = status === "applied" ? "#10b981" : "#f59e0b";
       const statusText = status === "applied" ? "SUBMITTED" : "PREPARED (Action Required)";
 
-      const emailText = `Hi ${user.name},\n\nDetails of your application for "${job.title}" at "${job.companyName}":\nStatus: ${statusText}\nResume Used: Version ${resumeVersion}\nApply Link: ${job.applyUrl}\n\nBest regards,\nApplyHub Team`;
+      const emailText = `Hi ${user.name},\n\nDetails of your application for "${job.title}" at "${companyName}":\nStatus: ${statusText}\nResume Used: Version ${resumeVersion}\nApply Link: ${job.applyUrl}\n\nBest regards,\nApplyHub Team`;
       
       const emailHtml = `
         <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px; border: 1px solid #e0e0e0; border-radius: 8px;">
           <h2 style="color: #2563eb; text-align: center;">Application ${status === "applied" ? "Confirmation" : "Package Prepared"}</h2>
           <p>Hi <strong>${user.name}</strong>,</p>
-          <p>Here are the details for your application at <strong>${job.companyName}</strong>:</p>
+          <p>Here are the details for your application at <strong>${companyName}</strong>:</p>
           
           <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
             <tr style="background-color: #f8fafc;">
@@ -144,7 +145,7 @@ class NotificationService {
             </tr>
             <tr>
               <td style="padding: 12px; font-weight: bold; border: 1px solid #e2e8f0;">Company</td>
-              <td style="padding: 12px; border: 1px solid #e2e8f0;">${job.companyName}</td>
+              <td style="padding: 12px; border: 1px solid #e2e8f0;">${companyName}</td>
             </tr>
             <tr style="background-color: #f8fafc;">
               <td style="padding: 12px; font-weight: bold; border: 1px solid #e2e8f0;">Date</td>

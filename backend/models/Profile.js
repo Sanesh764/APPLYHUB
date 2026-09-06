@@ -25,11 +25,11 @@ const ProfileSchema = new mongoose.Schema(
     },
     preferredCountries: {
       type: [String],
-      default: [true,"india"],
+      default: ["India"],
     },
     preferredCities: {
       type: [String],
-      default: [true,"pune"],
+      default: ["Pune"],
     },
     workMode: {
       type: String,

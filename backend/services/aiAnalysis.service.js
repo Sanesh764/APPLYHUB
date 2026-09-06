@@ -40,7 +40,7 @@ class AIAnalysisService {
         // Scorer 3: Pre-compiled cover letter
         aiService.generateCoverLetter(
           activeResume.parsedData,
-          job.companyName,
+          job.company,
           job.title,
           job.description
         ).catch(err => {
@@ -102,7 +102,7 @@ class AIAnalysisService {
       "summary": "1-2 sentence AI summary explaining why this candidate fits this job role."
     }`;
 
-    const prompt = `Resume: ${JSON.stringify(parsedData)}\nJob Title: ${job.title}\nCompany: ${job.companyName}\nDescription: ${job.description}`;
+    const prompt = `Resume: ${JSON.stringify(parsedData)}\nJob Title: ${job.title}\nCompany: ${job.company}\nDescription: ${job.description}`;
     return await aiService.execute("queryLLM", prompt, systemPrompt);
   }
 }

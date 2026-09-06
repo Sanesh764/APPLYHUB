@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { useAuth } from "../hooks/useAuth";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
-import { User, ShieldAlert, Monitor, LogOut, KeyRound, CheckCircle, ShieldCheck } from "lucide-react";
+import { ShieldAlert, Monitor, LogOut, KeyRound, ShieldCheck } from "lucide-react";
 
 const Profile = () => {
   const { user, logout, logoutAll, getSessions, revokeSession, changePassword } = useAuth();
@@ -23,21 +23,21 @@ const Profile = () => {
   const [passwordSuccess, setPasswordSuccess] = useState("");
 
   // Fetch active sessions
-  const fetchSessions = async () => {
+  const fetchSessions = useCallback(async () => {
     try {
       setSessionsLoading(true);
       const data = await getSessions();
-      setSessions(data);
+      setSessions(data || []);
     } catch (err) {
       setSessionsError(err || "Failed to load sessions");
     } finally {
       setSessionsLoading(false);
     }
-  };
+  }, [getSessions]);
 
   useEffect(() => {
     fetchSessions();
-  }, []);
+  }, [fetchSessions]);
 
   const handlePasswordInputChange = (e) => {
     const { name, value } = e.target;

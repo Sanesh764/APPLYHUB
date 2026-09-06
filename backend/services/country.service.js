@@ -1,5 +1,3 @@
-const logger = require("../config/logger");
-
 const COUNTRY_MAP = {
   "india": {
     code: "in",

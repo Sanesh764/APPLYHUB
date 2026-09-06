@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import Card from "../components/ui/Card";
-import Button from "../components/ui/Button";
 import {
   BarChart,
   Bar,
@@ -14,7 +13,7 @@ import {
   Pie,
   Cell,
 } from "recharts";
-import { Sparkles, FileText, CheckSquare, Users, Gift, Radio, Send, Bell, Settings, Target, ArrowRight, Loader2 } from "lucide-react";
+import { Bell, ArrowRight, Briefcase, Sparkles, Loader2 } from "lucide-react";
 
 const COLORS = ["#6366f1", "#2563eb", "#f59e0b", "#a855f7", "#10b981", "#ef4444"];
 
@@ -25,21 +24,18 @@ const Dashboard = () => {
   const [notifications, setNotifications] = useState([]);
 
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [togglingAutomation, setTogglingAutomation] = useState(false);
 
   const navigate = useNavigate();
 
-  const fetchDashboardData = async () => {
+  const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
-      setError("");
 
       // 1. Fetch Profile onboarding status
       const profileRes = await api.get("/profile");
       const profileData = profileRes.data.data.profile;
       
-      // If profile doesn't exist, redirect to onboarding wizard!
+      // If profile doesn't exist, redirect to onboarding wizard
       if (!profileData || !profileData.isCompleted) {
         navigate("/onboarding");
         return;
@@ -50,51 +46,37 @@ const Dashboard = () => {
       const analyticsRes = await api.get("/applications/analytics");
       setAnalytics(analyticsRes.data.data);
 
-      // 3. Fetch recommended jobs (matches calculated dynamically on the active resume)
-      const jobsRes = await api.get("/jobs");
-      const jobList = jobsRes.data.data.jobs;
-      setRecommendations(jobList.slice(0, 3)); // show top 3 recommendations
+      // 3. Fetch top recommended jobs
+      try {
+        const recRes = await api.get("/jobs/recommended");
+        const jobList = recRes.data.data.jobs || [];
+        setRecommendations(jobList.slice(0, 4));
+      } catch {
+        const jobsRes = await api.get("/jobs");
+        const jobList = jobsRes.data.data.jobs || [];
+        setRecommendations(jobList.slice(0, 4));
+      }
 
       // 4. Fetch in-app notifications
       const notifRes = await api.get("/notifications");
-      setNotifications(notifRes.data.data.notifications.slice(0, 4)); // show top 4 notifications
-    } catch (err) {
-      setError(err.response?.data?.message || "Failed to load dashboard statistics.");
+      setNotifications(notifRes.data.data.notifications.slice(0, 4));
+    } catch {
+      // Keep loading false on failure
     } finally {
       setLoading(false);
     }
-  };
+  }, [navigate]);
 
   useEffect(() => {
     fetchDashboardData();
-  }, []);
-
-  const handleToggleAutomation = async () => {
-    if (!profile) return;
-    setTogglingAutomation(true);
-    try {
-      const updatedVal = !profile.isAutomationEnabled;
-      const res = await api.post("/profile", {
-        ...profile,
-        isAutomationEnabled: updatedVal,
-      });
-      setProfile(res.data.data.profile);
-      
-      // Add a local notification trace
-      fetchDashboardData();
-    } catch (err) {
-      alert("Failed to toggle automation settings.");
-    } finally {
-      setTogglingAutomation(false);
-    }
-  };
+  }, [fetchDashboardData]);
 
   const handleMarkNotificationsRead = async () => {
     try {
       await api.post("/notifications/read");
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Silently fail
     }
   };
 
@@ -102,7 +84,7 @@ const Dashboard = () => {
     return (
       <div className="flex-1 flex flex-col items-center justify-center bg-slate-950 text-white min-h-[80vh] gap-4">
         <Loader2 className="h-10 w-10 animate-spin text-blue-500" />
-        <p className="text-slate-500 text-sm animate-pulse">Assembling SaaS Workspace...</p>
+        <p className="text-slate-500 text-sm animate-pulse">Loading dashboard overview...</p>
       </div>
     );
   }
@@ -110,12 +92,12 @@ const Dashboard = () => {
   // Formatting data for Recharts Pie chart
   const pieData = analytics
     ? [
-        { name: "Saved", value: analytics.counts.saved },
-        { name: "Applied", value: analytics.counts.applied },
-        { name: "Pending", value: analytics.counts.pending },
-        { name: "Interview", value: analytics.counts.interview },
-        { name: "Offer", value: analytics.counts.offer },
-        { name: "Rejected", value: analytics.counts.rejected },
+        { name: "Saved", value: analytics.counts?.saved || 0 },
+        { name: "Applied", value: analytics.counts?.applied || 0 },
+        { name: "Pending", value: analytics.counts?.pending || 0 },
+        { name: "Interview", value: analytics.counts?.interview || 0 },
+        { name: "Offer", value: analytics.counts?.offer || 0 },
+        { name: "Rejected", value: analytics.counts?.rejected || 0 },
       ].filter((item) => item.value > 0)
     : [];
 
@@ -130,34 +112,29 @@ const Dashboard = () => {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-slate-400">
-              Welcome, {profile?.preferredRole ? `Job Seeker` : "User"}
+              Welcome back{profile?.preferredRole ? `, ${profile.preferredRole}` : ""}
             </h1>
             <p className="text-slate-400 mt-1 text-sm">
-              Your AI career companion pipeline overview for today.
+              Your job search pipeline and career metrics overview.
             </p>
           </div>
 
-          {/* Automation Control Box */}
-          <Card className="p-4 py-3 flex items-center gap-4 border-blue-500/20 bg-blue-600/5 max-w-sm md:w-auto w-full">
-            <Radio className={`h-5 w-5 ${profile?.isAutomationEnabled ? "text-emerald-400 animate-pulse" : "text-slate-600"}`} />
-            <div className="flex-1 min-w-0">
-              <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider block">Daily AI Auto-Discovery</span>
-              <span className="text-xs font-semibold text-slate-300">
-                {profile?.isAutomationEnabled ? "Active (Midnight scans)" : "Inactive"}
-              </span>
-            </div>
-            <button
-              onClick={handleToggleAutomation}
-              disabled={togglingAutomation}
-              className={`text-xs font-bold px-3 py-1.5 rounded-lg border transition-all cursor-pointer ${
-                profile?.isAutomationEnabled
-                  ? "bg-rose-500/10 border-rose-500/20 text-rose-400 hover:bg-rose-500/20"
-                  : "bg-emerald-500/10 border-emerald-500/20 text-emerald-400 hover:bg-emerald-500/20"
-              }`}
+          {/* Quick Action Card */}
+          <div className="flex items-center gap-3 w-full md:w-auto">
+            <Link
+              to="/jobs"
+              className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs md:text-sm font-bold py-2.5 px-5 rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300 cursor-pointer"
             >
-              {profile?.isAutomationEnabled ? "Disable" : "Enable"}
-            </button>
-          </Card>
+              <Sparkles className="h-4 w-4" />
+              Search Openings
+            </Link>
+            <Link
+              to="/tracker"
+              className="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs md:text-sm font-semibold py-2.5 px-4 rounded-xl transition-all duration-300"
+            >
+              Pipeline Tracker
+            </Link>
+          </div>
         </div>
 
         {/* Analytics Counter Grid */}
@@ -272,23 +249,31 @@ const Dashboard = () => {
                   recommendations.map((job) => (
                     <div key={job.id} className="p-5 flex items-center justify-between hover:bg-white/[0.01] transition-all duration-200">
                       <div className="flex items-center gap-4">
-                        <img
-                          src={job.companyLogo}
-                          alt={job.companyName}
-                          className="h-10 w-10 rounded bg-slate-950 border border-slate-900 object-cover"
-                        />
+                        {job.logo ? (
+                          <img
+                            src={job.logo}
+                            alt={job.company || "Company"}
+                            className="h-10 w-10 rounded bg-slate-950 border border-slate-900 object-cover"
+                          />
+                        ) : (
+                          <div className="h-10 w-10 rounded bg-slate-950 border border-slate-900 flex items-center justify-center text-slate-500">
+                            <Briefcase className="h-4 w-4" />
+                          </div>
+                        )}
                         <div>
                           <h4 className="font-bold text-xs md:text-sm text-white">
                             <Link to={`/jobs/${job.id}`} className="hover:text-blue-400 transition-colors">
                               {job.title}
                             </Link>
                           </h4>
-                          <span className="text-[10px] text-slate-500 mt-1 block">{job.companyName} • {job.location}</span>
+                          <span className="text-[10px] text-slate-500 mt-1 block">{job.company || "Company"} • {job.location || "Remote"}</span>
                         </div>
                       </div>
-                      <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
-                        {job.matchPercentage}% Match
-                      </span>
+                      {job.matchScore != null && (
+                        <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
+                          {job.matchScore}% Match
+                        </span>
+                      )}
                     </div>
                   ))
                 )}

@@ -1,39 +1,34 @@
-import React from "react";
+import React, { Suspense, lazy } from "react";
 import { BrowserRouter as Router, Routes, Route, Link, Navigate } from "react-router-dom";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AuthProvider } from "./contexts/AuthContext";
 import { useAuth } from "./hooks/useAuth";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AdminRoute from "./components/AdminRoute";
 import AppFooter from "./components/layout/AppFooter";
+import { Sparkles, Shield, User as UserIcon, LogOut, LayoutDashboard, Briefcase, FileText, CheckSquare, Loader2 } from "lucide-react";
 
-// Pages
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import VerifyOTP from "./pages/VerifyOTP";
-import VerifyEmail from "./pages/VerifyEmail";
-import ForgotPassword from "./pages/ForgotPassword";
-import ResetPassword from "./pages/ResetPassword";
-import Dashboard from "./pages/Dashboard";
-import Onboarding from "./pages/Onboarding";
-import Resumes from "./pages/Resumes";
-import JobSearch from "./pages/JobSearch";
-import JobDetails from "./pages/JobDetails";
-import Tracker from "./pages/Tracker";
-import Profile from "./pages/Profile";
-import AdminDashboard from "./pages/AdminDashboard";
+// Lazy-loaded Pages for code-splitting & fast initial load
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const VerifyOTP = lazy(() => import("./pages/VerifyOTP"));
+const VerifyEmail = lazy(() => import("./pages/VerifyEmail"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Onboarding = lazy(() => import("./pages/Onboarding"));
+const Resumes = lazy(() => import("./pages/Resumes"));
+const JobSearch = lazy(() => import("./pages/JobSearch"));
+const JobDetails = lazy(() => import("./pages/JobDetails"));
+const Tracker = lazy(() => import("./pages/Tracker"));
+const Profile = lazy(() => import("./pages/Profile"));
+const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 
-import { Sparkles, Shield, User as UserIcon, LogOut, LayoutDashboard, Briefcase, FileText, CheckSquare } from "lucide-react";
-
-// Initialize Query Client for TanStack Query
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
+const RouteLoading = () => (
+  <div className="flex-1 flex flex-col items-center justify-center min-h-[60vh] gap-3 text-slate-400">
+    <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
+    <span className="text-xs font-medium tracking-wide">Loading...</span>
+  </div>
+);
 
 // A premium navigation layout wrapper for protected routes
 const DashboardLayout = ({ children }) => {
@@ -224,13 +219,13 @@ const AppRoutes = () => {
 
 function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <Router>
-        <AuthProvider>
+    <Router>
+      <AuthProvider>
+        <Suspense fallback={<RouteLoading />}>
           <AppRoutes />
-        </AuthProvider>
-      </Router>
-    </QueryClientProvider>
+        </Suspense>
+      </AuthProvider>
+    </Router>
   );
 }
 

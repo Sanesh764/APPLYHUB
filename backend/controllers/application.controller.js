@@ -1,3 +1,4 @@
+const mongoose = require("mongoose");
 const Application = require("../models/Application");
 const Job = require("../models/Job");
 const Resume = require("../models/Resume");
@@ -67,7 +68,7 @@ class ApplicationController {
       if (activeResume) {
         finalCoverLetter = await aiService.generateCoverLetter(
           activeResume.parsedData,
-          job.companyName,
+          job.company,
           job.title,
           job.description
         );
@@ -105,7 +106,7 @@ class ApplicationController {
       status: "success",
       ipAddress: req.headers["x-forwarded-for"] || req.socket.remoteAddress,
       userAgent: req.headers["user-agent"],
-      details: { jobId, company: job.companyName, role: job.title },
+      details: { jobId, company: job.company, role: job.title },
     });
 
     return sendSuccess(res, "Application recorded successfully.", { application: app }, 201);
@@ -149,10 +150,12 @@ class ApplicationController {
     logger.info(`Application Controller: User ${userId} updated app ${applicationId} status to ${status}`);
 
     // Dispatch alert notifications and emails
+    const jobTitle = app.jobId ? app.jobId.title : "Job Opening";
+    const jobCompany = app.jobId ? app.jobId.company : "Company";
     await notificationService.notifyApplicationStatusUpdate(
       userId,
-      app.jobId.title,
-      app.jobId.companyName,
+      jobTitle,
+      jobCompany,
       status
     );
 
@@ -182,7 +185,7 @@ class ApplicationController {
 
     const coverLetter = await aiService.generateCoverLetter(
       activeResume.parsedData,
-      job.companyName,
+      job.company,
       job.title,
       job.description
     );
@@ -195,10 +198,11 @@ class ApplicationController {
    */
   getAnalytics = asyncHandler(async (req, res) => {
     const userId = req.user.userId;
+    const userObjectId = new mongoose.Types.ObjectId(userId);
 
     // 1. Fetch total counts per status
     const pipelineStats = await Application.aggregate([
-      { $match: { userId } },
+      { $match: { userId: userObjectId } },
       { $group: { _id: "$status", count: { $sum: 1 } } },
     ]);
 
@@ -235,7 +239,7 @@ class ApplicationController {
     lastWeek.setDate(lastWeek.getDate() - 7);
 
     const weeklyTimeline = await Application.aggregate([
-      { $match: { userId, updatedAt: { $gte: lastWeek } } },
+      { $match: { userId: userObjectId, updatedAt: { $gte: lastWeek } } },
       {
         $group: {
           _id: { $dateToString: { format: "%Y-%m-%d", date: "$updatedAt" } },

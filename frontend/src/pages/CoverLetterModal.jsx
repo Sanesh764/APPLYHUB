@@ -1,20 +1,15 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import api from "../services/api";
 import Button from "../components/ui/Button";
-import { X, FileText, Download, Printer, Loader2 } from "lucide-react";
+import { X, FileText, Download, Printer, RefreshCw, Loader2 } from "lucide-react";
 
 const CoverLetterModal = ({ isOpen, onClose, jobId, jobTitle, companyName }) => {
   const [letterText, setLetterText] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => {
-    if (isOpen && jobId) {
-      generateLetter();
-    }
-  }, [isOpen, jobId]);
-
-  const generateLetter = async () => {
+  const generateLetter = useCallback(async () => {
+    if (!jobId) return;
     setLoading(true);
     setError("");
     setLetterText("");
@@ -26,7 +21,13 @@ const CoverLetterModal = ({ isOpen, onClose, jobId, jobTitle, companyName }) => 
     } finally {
       setLoading(false);
     }
-  };
+  }, [jobId]);
+
+  useEffect(() => {
+    if (isOpen && jobId) {
+      generateLetter();
+    }
+  }, [isOpen, jobId, generateLetter]);
 
   const handlePrint = () => {
     if (!letterText) return;
@@ -111,7 +112,7 @@ const CoverLetterModal = ({ isOpen, onClose, jobId, jobTitle, companyName }) => 
 
         {/* Footer */}
         <div className="border-t border-white/5 p-6 bg-slate-950/40 flex flex-wrap items-center justify-between gap-4">
-          <Button type="button" variant="secondary" onClick={generateLetter} disabled={loading} iconBefore={<RefreshCwIcon />}>
+          <Button type="button" variant="secondary" onClick={generateLetter} disabled={loading} iconBefore={<RefreshCw className="h-4 w-4" />}>
             Re-generate AI
           </Button>
 
@@ -140,19 +141,5 @@ const CoverLetterModal = ({ isOpen, onClose, jobId, jobTitle, companyName }) => 
     </div>
   );
 };
-
-// Simple inline refresh icon fallback
-const RefreshCwIcon = () => (
-  <svg
-    className="h-4 w-4"
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke="currentColor"
-    strokeWidth="2"
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 1121.21 7.89M9 11l3-3 3 3" />
-  </svg>
-);
 
 export default CoverLetterModal;

@@ -1,9 +1,9 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import api from "../services/api";
 import Card from "../components/ui/Card";
 import Input from "../components/ui/Input";
 import Button from "../components/ui/Button";
-import { Upload, FileText, CheckCircle2, AlertCircle, Trash2, ShieldCheck, Target, RefreshCcw, Loader2 } from "lucide-react";
+import { Upload, FileText, CheckCircle2, Trash2, Target, Loader2 } from "lucide-react";
 
 const Resumes = () => {
   const [resumes, setResumes] = useState([]);
@@ -18,21 +18,21 @@ const Resumes = () => {
 
   const fileInputRef = useRef(null);
 
-  const fetchResumes = async () => {
+  const fetchResumes = useCallback(async () => {
     try {
       setLoading(true);
       const res = await api.get("/resumes");
       setResumes(res.data.data.resumes);
-    } catch (err) {
+    } catch {
       setError("Failed to fetch resumes history.");
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchResumes();
-  }, []);
+  }, [fetchResumes]);
 
   const handleDragOver = (e) => {
     e.preventDefault();
@@ -98,7 +98,7 @@ const Resumes = () => {
       await api.post(`/resumes/${resumeId}/active`);
       setSuccess("Active resume updated.");
       fetchResumes();
-    } catch (err) {
+    } catch {
       setError("Failed to update active resume.");
     }
   };
@@ -109,7 +109,7 @@ const Resumes = () => {
       await api.delete(`/resumes/${resumeId}`);
       setSuccess("Resume version removed.");
       fetchResumes();
-    } catch (err) {
+    } catch {
       setError("Failed to delete resume.");
     }
   };

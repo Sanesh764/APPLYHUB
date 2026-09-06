@@ -65,7 +65,22 @@ const JobSearch = () => {
         const res = await api.get("/jobs", {
           params: buildParams(searchFilters, page),
         });
-        const { jobs: jobList = [], pagination: meta = null } = res.data.data;
+        let { jobs: jobList = [], pagination: meta = null } = res.data.data || {};
+
+        // If local cache has no matches for a specific search keyword, query live provider aggregator
+        if (jobList.length === 0 && searchFilters.query && page === 1) {
+          try {
+            const searchRes = await api.get("/jobs/search", {
+              params: buildParams(searchFilters, page),
+            });
+            if (searchRes.data?.data?.jobs?.length > 0) {
+              jobList = searchRes.data.data.jobs;
+              meta = searchRes.data.data.pagination;
+            }
+          } catch {
+            // Keep empty list if live search errors
+          }
+        }
 
         setJobs((prev) => (append ? [...prev, ...jobList] : jobList));
         setPagination(meta);
@@ -242,12 +257,23 @@ const JobSearch = () => {
             <p className="text-slate-500 text-sm animate-pulse">Running AI job matching...</p>
           </div>
         ) : jobs.length === 0 ? (
-          <Card className="flex flex-col items-center justify-center py-24 text-center">
-            <Compass className="h-16 w-16 text-slate-700 mb-4" />
-            <h3 className="text-xl font-bold">No Matching Jobs Found</h3>
-            <p className="text-slate-500 text-sm mt-2 max-w-sm px-6">
+          <Card className="flex flex-col items-center justify-center py-20 text-center">
+            <Compass className="h-14 w-14 text-slate-700 mb-3" />
+            <h3 className="text-lg font-bold">No Matching Jobs Found</h3>
+            <p className="text-slate-500 text-xs mt-1.5 max-w-sm px-6 leading-relaxed">
               Adjust your search keywords, location, or work-mode filters and try again.
             </p>
+            <Button
+              type="button"
+              variant="secondary"
+              className="mt-5 text-xs py-2 px-4"
+              onClick={() => {
+                setFilters(INITIAL_FILTERS);
+                fetchJobs(INITIAL_FILTERS, 1, false);
+              }}
+            >
+              Reset Filters
+            </Button>
           </Card>
         ) : (
           <>
