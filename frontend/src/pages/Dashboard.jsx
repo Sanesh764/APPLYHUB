@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import Card from "../components/ui/Card";
+import Button from "../components/ui/Button";
 import {
   BarChart,
   Bar,
@@ -102,91 +103,93 @@ const Dashboard = () => {
     : [];
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-4 md:p-10 relative overflow-hidden flex flex-col">
-      {/* Decorative Glows */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-
-      <div className="max-w-7xl mx-auto w-full z-10 flex-1 flex flex-col gap-8">
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 lg:p-10 flex flex-col">
+      <div className="max-w-7xl mx-auto w-full flex-1 flex flex-col gap-6">
         {/* Banner header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
-            <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-slate-400">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
               Welcome back{profile?.preferredRole ? `, ${profile.preferredRole}` : ""}
             </h1>
-            <p className="text-slate-400 mt-1 text-sm">
-              Your job search pipeline and career metrics overview.
+            <p className="text-sm text-slate-400 mt-1">
+              Your application pipeline performance and recommended job matches.
             </p>
           </div>
 
-          {/* Quick Action Card */}
-          <div className="flex items-center gap-3 w-full md:w-auto">
-            <Link
-              to="/jobs"
-              className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs md:text-sm font-bold py-2.5 px-5 rounded-xl shadow-lg shadow-blue-500/20 transition-all duration-300 cursor-pointer"
-            >
-              <Sparkles className="h-4 w-4" />
-              Search Openings
+          {/* Quick Action Buttons */}
+          <div className="flex items-center gap-2.5 w-full md:w-auto">
+            <Link to="/jobs">
+              <Button variant="primary" size="md">
+                <Sparkles className="h-4 w-4" />
+                Find Jobs
+              </Button>
             </Link>
-            <Link
-              to="/tracker"
-              className="inline-flex items-center gap-2 bg-slate-900 border border-slate-800 hover:border-slate-700 text-slate-300 hover:text-white text-xs md:text-sm font-semibold py-2.5 px-4 rounded-xl transition-all duration-300"
-            >
-              Pipeline Tracker
+            <Link to="/tracker">
+              <Button variant="secondary" size="md">
+                Application Pipeline
+              </Button>
             </Link>
           </div>
         </div>
 
         {/* Analytics Counter Grid */}
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6">
-          <Card className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">ATS Score</span>
-            <div className="flex items-baseline gap-2 mt-4">
-              <span className="text-3xl font-black text-blue-400">{analytics?.atsScore || 0}</span>
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5 md:gap-4">
+          <Card className="p-4 flex flex-col justify-between">
+            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">ATS Score</span>
+            <div className="flex items-baseline gap-1.5 mt-3">
+              <span className="text-2xl md:text-3xl font-bold text-blue-400">{analytics?.atsScore || 0}</span>
               <span className="text-xs text-slate-500 font-medium">/100</span>
             </div>
           </Card>
 
-          <Card className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Total Apps</span>
-            <span className="text-3xl font-black text-indigo-400 mt-4">{analytics?.totalApplications || 0}</span>
+          <Card className="p-4 flex flex-col justify-between">
+            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Total Tracked</span>
+            <span className="text-2xl md:text-3xl font-bold text-slate-100 mt-3">{analytics?.totalApplications || 0}</span>
           </Card>
 
-          <Card className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Interviews</span>
-            <span className="text-3xl font-black text-purple-400 mt-4">{analytics?.counts.interview || 0}</span>
+          <Card className="p-4 flex flex-col justify-between">
+            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Interviews</span>
+            <span className="text-2xl md:text-3xl font-bold text-purple-400 mt-3">{analytics?.counts?.interview || 0}</span>
           </Card>
 
-          <Card className="p-5 flex flex-col justify-between">
-            <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Offers</span>
-            <span className="text-3xl font-black text-emerald-400 mt-4">{analytics?.counts.offer || 0}</span>
+          <Card className="p-4 flex flex-col justify-between">
+            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Offers Received</span>
+            <span className="text-2xl md:text-3xl font-bold text-emerald-400 mt-3">{analytics?.counts?.offer || 0}</span>
           </Card>
 
-          <Card className="p-5 flex flex-col justify-between col-span-2 lg:col-span-1">
-            <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Response Rate</span>
-            <div className="flex items-baseline gap-1 mt-4">
-              <span className="text-3xl font-black text-white">{analytics?.responseRate || 0}%</span>
-              <span className="text-xs text-slate-500 font-medium">rate</span>
+          <Card className="p-4 flex flex-col justify-between col-span-2 lg:col-span-1">
+            <span className="text-[11px] text-slate-400 font-semibold uppercase tracking-wider">Response Rate</span>
+            <div className="flex items-baseline gap-1 mt-3">
+              <span className="text-2xl md:text-3xl font-bold text-slate-100">{analytics?.responseRate || 0}%</span>
+              <span className="text-xs text-slate-500 font-medium">overall</span>
             </div>
           </Card>
         </div>
 
         {/* Charts & Notifications split */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Weekly Bar Chart (2 Columns width on lg) */}
           <div className="lg:col-span-2 flex flex-col gap-6">
-            <Card className="flex flex-col gap-4">
-              <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Weekly Application Activity</h3>
+            <Card className="p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Weekly Application Activity</h3>
                 <span className="text-xs text-slate-500 font-medium">Last 7 Days</span>
               </div>
-              <div className="h-64 w-full">
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={analytics?.weeklyTimeline || []}>
                     <XAxis dataKey="day" stroke="#64748b" fontSize={12} tickLine={false} />
                     <YAxis stroke="#64748b" fontSize={12} tickLine={false} allowDecimals={false} />
-                    <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid rgba(255,255,255,0.05)", borderRadius: "8px" }} />
-                    <Bar dataKey="applications" fill="#3b82f6" radius={[4, 4, 0, 0]} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: "#090d16",
+                        border: "1px solid #1e293b",
+                        borderRadius: "8px",
+                        color: "#f1f5f9",
+                        fontSize: "12px",
+                      }}
+                    />
+                    <Bar dataKey="applications" fill="#2563eb" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -195,14 +198,14 @@ const Dashboard = () => {
 
           {/* Pie Chart / Distribution (1 Column width on lg) */}
           <div className="lg:col-span-1 flex flex-col gap-6">
-            <Card className="flex flex-col gap-4">
-              <div className="flex items-center justify-between border-b border-white/5 pb-3">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Pipeline Share</h3>
-                <span className="text-xs text-slate-500 font-medium">Status Split</span>
+            <Card className="p-5 flex flex-col gap-4">
+              <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Pipeline Share</h3>
+                <span className="text-xs text-slate-500 font-medium">Status Breakdown</span>
               </div>
-              <div className="h-64 w-full flex items-center justify-center">
+              <div className="h-60 w-full flex items-center justify-center">
                 {pieData.length === 0 ? (
-                  <div className="text-xs text-slate-600 font-bold">No active pipeline segments.</div>
+                  <div className="text-xs text-slate-500 font-medium">No active pipeline stages yet.</div>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -210,16 +213,24 @@ const Dashboard = () => {
                         data={pieData}
                         cx="50%"
                         cy="50%"
-                        innerRadius={55}
-                        outerRadius={75}
-                        paddingAngle={5}
+                        innerRadius={50}
+                        outerRadius={70}
+                        paddingAngle={4}
                         dataKey="value"
                       >
                         {pieData.map((entry, index) => (
                           <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
                         ))}
                       </Pie>
-                      <Tooltip contentStyle={{ backgroundColor: "#0f172a", border: "1px solid rgba(255,255,255,0.05)", borderRadius: "8px" }} />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#090d16",
+                          border: "1px solid #1e293b",
+                          borderRadius: "8px",
+                          color: "#f1f5f9",
+                          fontSize: "12px",
+                        }}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 )}
@@ -229,48 +240,50 @@ const Dashboard = () => {
         </div>
 
         {/* Recommended jobs & Notifications */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start mb-6">
           {/* Recommended Jobs: 7 columns */}
           <div className="lg:col-span-7 flex flex-col gap-4">
             <Card className="p-0 overflow-hidden">
-              <div className="border-b border-white/5 p-6 flex justify-between items-center">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">Top Recommended Matches</h3>
-                <Link to="/jobs" className="text-xs text-blue-400 hover:text-blue-300 font-bold flex items-center gap-1">
-                  Explore Job Search <ArrowRight className="h-3 w-3" />
+              <div className="border-b border-slate-800 p-4.5 flex justify-between items-center">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Top Recommended Matches</h3>
+                <Link to="/jobs" className="text-xs text-blue-400 hover:text-blue-300 font-medium flex items-center gap-1">
+                  View All <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              <div className="divide-y divide-white/5">
+              <div className="divide-y divide-slate-800/80">
                 {recommendations.length === 0 ? (
-                  <div className="p-10 text-center text-xs text-slate-600">
-                    No recommendations found. Please upload resume first.
+                  <div className="p-8 text-center text-xs text-slate-500">
+                    No recommendations found. Upload your resume to get instant matches.
                   </div>
                 ) : (
                   recommendations.map((job) => (
-                    <div key={job.id} className="p-5 flex items-center justify-between hover:bg-white/[0.01] transition-all duration-200">
-                      <div className="flex items-center gap-4">
+                    <div key={job.id} className="p-4 flex items-center justify-between hover:bg-slate-850/40 transition-colors">
+                      <div className="flex items-center gap-3.5 min-w-0">
                         {job.logo ? (
                           <img
                             src={job.logo}
                             alt={job.company || "Company"}
-                            className="h-10 w-10 rounded bg-slate-950 border border-slate-900 object-cover"
+                            className="h-9 w-9 rounded-md bg-slate-950 border border-slate-800 object-contain p-0.5 flex-shrink-0"
                           />
                         ) : (
-                          <div className="h-10 w-10 rounded bg-slate-950 border border-slate-900 flex items-center justify-center text-slate-500">
+                          <div className="h-9 w-9 rounded-md bg-slate-800 border border-slate-700/60 flex items-center justify-center flex-shrink-0 text-slate-400">
                             <Briefcase className="h-4 w-4" />
                           </div>
                         )}
-                        <div>
-                          <h4 className="font-bold text-xs md:text-sm text-white">
+                        <div className="min-w-0">
+                          <h4 className="font-semibold text-xs md:text-sm text-white truncate">
                             <Link to={`/jobs/${job.id}`} className="hover:text-blue-400 transition-colors">
                               {job.title}
                             </Link>
                           </h4>
-                          <span className="text-[10px] text-slate-500 mt-1 block">{job.company || "Company"} • {job.location || "Remote"}</span>
+                          <span className="text-[11px] text-slate-400 mt-0.5 block truncate">
+                            {job.company || "Company"} • {job.location || "Remote"}
+                          </span>
                         </div>
                       </div>
                       {job.matchScore != null && (
-                        <span className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[10px] font-black px-2.5 py-1 rounded-full uppercase tracking-wider">
+                        <span className="bg-emerald-950/60 border border-emerald-800/60 text-emerald-400 text-[11px] font-semibold px-2 py-0.5 rounded flex-shrink-0 ml-3">
                           {job.matchScore}% Match
                         </span>
                       )}
@@ -284,42 +297,43 @@ const Dashboard = () => {
           {/* In-app Notifications: 5 columns */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             <Card className="p-0 overflow-hidden">
-              <div className="border-b border-white/5 p-6 flex justify-between items-center">
-                <h3 className="text-sm font-bold uppercase tracking-wider text-slate-400">In-App Notifications</h3>
+              <div className="border-b border-slate-800 p-4.5 flex justify-between items-center">
+                <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">Recent Alerts</h3>
                 {notifications.some((n) => !n.read) && (
                   <button
+                    type="button"
                     onClick={handleMarkNotificationsRead}
-                    className="text-xs text-blue-400 hover:text-blue-300 font-bold cursor-pointer"
+                    className="text-xs text-blue-400 hover:text-blue-300 font-medium cursor-pointer"
                   >
-                    Mark read
+                    Mark as read
                   </button>
                 )}
               </div>
 
-              <div className="divide-y divide-white/5 max-h-[300px] overflow-y-auto">
+              <div className="divide-y divide-slate-800/80 max-h-[290px] overflow-y-auto">
                 {notifications.length === 0 ? (
-                  <div className="p-10 text-center text-xs text-slate-600">
-                    You're all caught up! No recent alerts.
+                  <div className="p-8 text-center text-xs text-slate-500">
+                    No new notifications. You're up to date!
                   </div>
                 ) : (
                   notifications.map((notif) => (
                     <div
                       key={notif._id}
-                      className={`p-4 flex items-start gap-3 transition-all duration-200 ${
-                        !notif.read ? "bg-blue-600/[0.02]" : ""
+                      className={`p-3.5 flex items-start gap-3 transition-colors ${
+                        !notif.read ? "bg-blue-950/20" : ""
                       }`}
                     >
-                      <Bell className={`h-4.5 w-4.5 mt-0.5 ${!notif.read ? "text-blue-400 animate-pulse" : "text-slate-600"}`} />
+                      <Bell className={`h-4 w-4 mt-0.5 flex-shrink-0 ${!notif.read ? "text-blue-400" : "text-slate-500"}`} />
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-4">
-                          <h4 className={`text-xs ${!notif.read ? "font-bold text-white" : "font-semibold text-slate-300"}`}>
+                        <div className="flex items-center justify-between gap-2">
+                          <h4 className={`text-xs ${!notif.read ? "font-bold text-white" : "font-medium text-slate-300"}`}>
                             {notif.title}
                           </h4>
-                          <span className="text-[9px] text-slate-600 font-medium">
+                          <span className="text-[10px] text-slate-500 font-medium flex-shrink-0">
                             {new Date(notif.createdAt).toLocaleDateString()}
                           </span>
                         </div>
-                        <p className="text-[11px] text-slate-500 mt-1 leading-normal">
+                        <p className="text-[11px] text-slate-400 mt-1 leading-normal">
                           {notif.message}
                         </p>
                       </div>

@@ -1,28 +1,41 @@
 import React from "react";
+import { Loader2 } from "lucide-react";
 
 const Button = ({
   children,
   type = "button",
-  variant = "primary", // primary, secondary, danger, glass
+  variant = "primary", // primary, secondary, outline, ghost, danger, glass
+  size = "md", // sm, md, lg
   loading = false,
   disabled = false,
   onClick,
   className = "",
   iconBefore,
   iconAfter,
+  ...props
 }) => {
   const baseStyle =
-    "group relative inline-flex items-center justify-center font-semibold tracking-tight rounded-full transition-all duration-200 ease-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-950 hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.97] disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 cursor-pointer gap-2 py-2.5 px-6 text-sm md:text-base";
+    "inline-flex items-center justify-center font-medium tracking-tight rounded-lg transition-colors duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
+
+  const sizeStyles = {
+    sm: "h-8 px-3 text-xs gap-1.5",
+    md: "h-10 px-4 text-sm gap-2",
+    lg: "h-11 px-5 text-base gap-2.5",
+  };
 
   const variants = {
     primary:
-      "bg-gradient-to-br from-blue-500 via-indigo-500 to-indigo-600 hover:from-blue-400 hover:via-indigo-400 hover:to-indigo-500 text-white shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/40 focus:ring-indigo-400",
+      "bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white shadow-sm border border-blue-500/30",
     secondary:
-      "bg-slate-800/80 hover:bg-slate-700/90 text-slate-100 border border-slate-700 hover:border-slate-600 shadow-sm shadow-black/20 focus:ring-slate-500",
+      "bg-slate-800 hover:bg-slate-700 active:bg-slate-800 text-slate-100 border border-slate-700/80 shadow-sm",
+    outline:
+      "bg-transparent hover:bg-slate-800/80 active:bg-slate-800 text-slate-300 hover:text-white border border-slate-700",
+    ghost:
+      "bg-transparent hover:bg-slate-800/70 active:bg-slate-800 text-slate-400 hover:text-white",
     danger:
-      "bg-gradient-to-br from-rose-500 to-red-600 hover:from-rose-400 hover:to-red-500 text-white shadow-lg shadow-rose-500/25 hover:shadow-xl hover:shadow-rose-500/40 focus:ring-rose-400",
+      "bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-sm",
     glass:
-      "bg-white/5 hover:bg-white/10 backdrop-blur-md text-white border border-white/10 hover:border-white/25 shadow-sm shadow-black/10 focus:ring-white/50",
+      "bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 shadow-sm",
   };
 
   return (
@@ -30,31 +43,14 @@ const Button = ({
       type={type}
       disabled={disabled || loading}
       onClick={onClick}
-      className={`${baseStyle} ${variants[variant]} ${className}`}
+      className={`${baseStyle} ${sizeStyles[size] || sizeStyles.md} ${variants[variant] || variants.primary} ${className}`}
+      {...props}
     >
-      {loading && (
-        <svg
-          className="animate-spin -ml-1 mr-2 h-5 w-5 text-current"
-          xmlns="http://www.w3.org/2000/svg"
-          fill="none"
-          viewBox="0 0 24 24"
-        >
-          <circle
-            className="opacity-25"
-            cx="12"
-            cy="12"
-            r="10"
-            stroke="currentColor"
-            strokeWidth="4"
-          ></circle>
-          <path
-            className="opacity-75"
-            fill="currentColor"
-            d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-          ></path>
-        </svg>
+      {loading ? (
+        <Loader2 className="h-4 w-4 animate-spin text-current" />
+      ) : (
+        iconBefore
       )}
-      {!loading && iconBefore}
       {children}
       {!loading && iconAfter}
     </button>

@@ -98,40 +98,36 @@ const Onboarding = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 overflow-hidden text-white">
-      {/* Decorative Glows */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-blue-600/10 blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-indigo-600/10 blur-[100px] pointer-events-none"></div>
-
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 text-white">
       <div className="w-full max-w-2xl z-10">
         {/* Wizard Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-white/5 border border-white/10 mb-4 animate-pulse">
+          <div className="inline-flex items-center justify-center p-3 rounded-xl bg-slate-900 border border-slate-800 mb-4">
             <Sparkles className="h-6 w-6 text-blue-400" />
           </div>
-          <h1 className="text-3xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-100 to-slate-400">
-            Let's Set Up Your Profile
+          <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
+            Complete Your Profile
           </h1>
           <p className="text-slate-400 text-sm mt-2">
-            Configure your matching preference parameters for AI job discovery.
+            Configure your matching preferences to receive accurate job recommendations.
           </p>
 
           {/* Step indicators */}
-          <div className="flex items-center justify-center gap-3 mt-6">
+          <div className="flex items-center justify-center gap-2 mt-6">
             {[1, 2, 3].map((s) => (
               <div
                 key={s}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  s === step ? "w-8 bg-blue-500" : s < step ? "w-2 bg-emerald-500" : "w-2 bg-slate-800"
+                className={`h-1.5 rounded-full transition-all duration-300 ${
+                  s === step ? "w-8 bg-blue-500" : s < step ? "w-4 bg-emerald-500" : "w-4 bg-slate-800"
                 }`}
               ></div>
             ))}
           </div>
         </div>
 
-        <Card className="shadow-slate-900/50">
+        <Card>
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium animate-shake">
+            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg p-3 text-xs md:text-sm mb-6 font-medium">
               {error}
             </div>
           )}
@@ -140,9 +136,9 @@ const Onboarding = () => {
             {/* STEP 1: Core Preferences */}
             {step === 1 && (
               <div className="flex flex-col gap-5">
-                <div className="flex items-center gap-2 border-b border-white/5 pb-3 mb-2">
+                <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-2">
                   <Briefcase className="h-5 w-5 text-blue-400" />
-                  <h3 className="text-lg font-bold text-white">Job Details</h3>
+                  <h3 className="text-base font-semibold text-white">Job Details</h3>
                 </div>
 
                 <Input
@@ -157,17 +153,17 @@ const Onboarding = () => {
                 />
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs md:text-sm font-semibold text-slate-300">Experience Level</label>
-                  <div className="grid grid-cols-5 bg-slate-950/80 rounded-xl p-1 border border-slate-900">
+                  <label className="text-xs md:text-sm font-medium text-slate-300">Experience Level</label>
+                  <div className="grid grid-cols-5 bg-slate-950 rounded-lg p-1 border border-slate-800">
                     {["entry", "mid", "senior", "lead", "executive"].map((level) => (
                       <button
                         key={level}
                         type="button"
                         onClick={() => setFormData((p) => ({ ...p, experienceLevel: level }))}
-                        className={`py-2 rounded-lg text-[10px] md:text-xs font-bold uppercase tracking-wider transition-all duration-300 cursor-pointer ${
+                        className={`py-2 rounded-md text-xs font-medium uppercase tracking-wider transition-all duration-200 cursor-pointer ${
                           formData.experienceLevel === level
-                            ? "bg-blue-600 text-white"
-                            : "text-slate-500 hover:text-slate-300"
+                            ? "bg-blue-600 text-white shadow-sm"
+                            : "text-slate-400 hover:text-slate-200"
                         }`}
                       >
                         {level}
@@ -217,13 +213,13 @@ const Onboarding = () => {
             {/* STEP 2: Location Choices */}
             {step === 2 && (
               <div className="flex flex-col gap-5">
-                <div className="flex items-center gap-2 border-b border-white/5 pb-3 mb-2">
+                <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-2">
                   <MapPin className="h-5 w-5 text-blue-400" />
-                  <h3 className="text-lg font-bold text-white">Location Preferences</h3>
+                  <h3 className="text-base font-semibold text-white">Location Preferences</h3>
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs md:text-sm font-semibold text-slate-300">Preferred Countries</label>
+                  <label className="text-xs md:text-sm font-medium text-slate-300">Preferred Countries</label>
                   <div className="flex gap-2">
                     <Input
                       id="countryInput"
@@ -238,7 +234,7 @@ const Onboarding = () => {
                   </div>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {formData.preferredCountries.map((c, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1 bg-slate-800 text-slate-200 border border-slate-700 text-xs px-3 py-1 rounded-full">
+                      <span key={idx} className="inline-flex items-center gap-1.5 bg-slate-800 text-slate-200 border border-slate-700 text-xs px-2.5 py-1 rounded-md">
                         {c}
                         <button type="button" onClick={() => removeTag("preferredCountries", idx)} className="hover:text-white cursor-pointer">
                           <X className="h-3 w-3" />
@@ -249,11 +245,11 @@ const Onboarding = () => {
                 </div>
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs md:text-sm font-semibold text-slate-300">Preferred Cities</label>
+                  <label className="text-xs md:text-sm font-medium text-slate-300">Preferred Cities</label>
                   <div className="flex gap-2">
                     <Input
                       id="cityInput"
-                      placeholder="e.g. Berlin, New York, remote"
+                      placeholder="e.g. Berlin, New York, Remote"
                       value={cityInput}
                       onChange={(e) => setCityInput(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag("preferredCities", cityInput, setCityInput))}
@@ -264,7 +260,7 @@ const Onboarding = () => {
                   </div>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {formData.preferredCities.map((c, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1 bg-slate-800 text-slate-200 border border-slate-700 text-xs px-3 py-1 rounded-full">
+                      <span key={idx} className="inline-flex items-center gap-1.5 bg-slate-800 text-slate-200 border border-slate-700 text-xs px-2.5 py-1 rounded-md">
                         {c}
                         <button type="button" onClick={() => removeTag("preferredCities", idx)} className="hover:text-white cursor-pointer">
                           <X className="h-3 w-3" />
@@ -276,12 +272,12 @@ const Onboarding = () => {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs md:text-sm font-semibold text-slate-300">Work Mode</label>
+                    <label className="text-xs md:text-sm font-medium text-slate-300">Work Mode</label>
                     <select
                       name="workMode"
                       value={formData.workMode}
                       onChange={handleInputChange}
-                      className="rounded-xl bg-slate-900 border border-slate-800 py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all duration-300 cursor-pointer"
+                      className="rounded-lg bg-slate-950 border border-slate-800 py-2.5 px-3 text-sm text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors cursor-pointer"
                     >
                       <option value="remote">Remote Only</option>
                       <option value="hybrid">Hybrid</option>
@@ -295,7 +291,7 @@ const Onboarding = () => {
                     name="workAuthorization"
                     label="Work Authorization / Visa Status"
                     type="text"
-                    placeholder="e.g. US Citizen, EU Work Permit"
+                    placeholder="e.g. US Citizen, EU Permit"
                     value={formData.workAuthorization}
                     onChange={handleInputChange}
                   />
@@ -306,9 +302,9 @@ const Onboarding = () => {
             {/* STEP 3: Compensation & Languages */}
             {step === 3 && (
               <div className="flex flex-col gap-5">
-                <div className="flex items-center gap-2 border-b border-white/5 pb-3 mb-2">
+                <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-2">
                   <DollarSign className="h-5 w-5 text-blue-400" />
-                  <h3 className="text-lg font-bold text-white">Compensation & Details</h3>
+                  <h3 className="text-base font-semibold text-white">Compensation & Details</h3>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
@@ -323,12 +319,12 @@ const Onboarding = () => {
                   />
 
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-xs md:text-sm font-semibold text-slate-300">Employment Type</label>
+                    <label className="text-xs md:text-sm font-medium text-slate-300">Employment Type</label>
                     <select
                       name="employmentType"
                       value={formData.employmentType}
                       onChange={handleInputChange}
-                      className="rounded-xl bg-slate-900 border border-slate-800 py-3 px-4 text-sm text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/20 transition-all duration-300 cursor-pointer"
+                      className="rounded-lg bg-slate-950 border border-slate-800 py-2.5 px-3 text-sm text-slate-100 focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors cursor-pointer"
                     >
                       <option value="full-time">Full-time</option>
                       <option value="part-time">Part-time</option>
@@ -349,7 +345,7 @@ const Onboarding = () => {
                 />
 
                 <div className="flex flex-col gap-1.5">
-                  <label className="text-xs md:text-sm font-semibold text-slate-300">Spoken Languages</label>
+                  <label className="text-xs md:text-sm font-medium text-slate-300">Spoken Languages</label>
                   <div className="flex gap-2">
                     <Input
                       id="langInput"
@@ -364,7 +360,7 @@ const Onboarding = () => {
                   </div>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {formData.languages.map((l, idx) => (
-                      <span key={idx} className="inline-flex items-center gap-1 bg-slate-800 text-slate-200 border border-slate-700 text-xs px-3 py-1 rounded-full">
+                      <span key={idx} className="inline-flex items-center gap-1.5 bg-slate-800 text-slate-200 border border-slate-700 text-xs px-2.5 py-1 rounded-md">
                         {l}
                         <button type="button" onClick={() => removeTag("languages", idx)} className="hover:text-white cursor-pointer">
                           <X className="h-3 w-3" />
@@ -377,7 +373,7 @@ const Onboarding = () => {
             )}
 
             {/* Navigation buttons */}
-            <div className="flex justify-between items-center mt-6 border-t border-white/5 pt-6">
+            <div className="flex justify-between items-center mt-6 border-t border-slate-800 pt-6">
               {step > 1 ? (
                 <Button type="button" variant="secondary" onClick={prevStep} iconBefore={<ArrowLeft className="h-4 w-4" />}>
                   Back

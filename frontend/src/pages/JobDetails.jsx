@@ -117,117 +117,131 @@ const JobDetails = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-950 text-white p-4 md:p-10 relative overflow-hidden">
-      {/* Decorative Glows */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-indigo-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-
-      <div className="max-w-7xl mx-auto w-full z-10 relative flex flex-col gap-6">
-        {/* Back Button */}
-        <div>
-          <Link to="/jobs" className="inline-flex items-center gap-2 text-xs font-semibold text-slate-400 hover:text-white transition-all">
-            <ArrowLeft className="h-4 w-4" /> Back to Discover Jobs
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 lg:p-10">
+      <div className="max-w-7xl mx-auto w-full flex flex-col gap-6">
+        {/* Back Link / Breadcrumb */}
+        <div className="flex items-center gap-2 text-xs font-medium text-slate-400">
+          <Link to="/jobs" className="inline-flex items-center gap-1.5 hover:text-white transition-colors">
+            <ArrowLeft className="h-3.5 w-3.5" /> Back to Discover Jobs
           </Link>
+          <span className="text-slate-600">/</span>
+          <span className="text-slate-300 truncate max-w-xs">{job.title}</span>
         </div>
 
         {success && (
-          <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl p-4 text-sm font-medium">
+          <div className="bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 rounded-lg p-3.5 text-sm font-medium">
             {success}
           </div>
         )}
 
-        {/* Header Section */}
-        <Card className="p-6 md:p-8 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-          <div className="flex items-center gap-5">
+        {/* Hero Header Section */}
+        <Card className="p-6 md:p-7 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+          <div className="flex items-start md:items-center gap-4">
             {job.logo ? (
               <img
                 src={job.logo}
                 alt={job.company}
-                className="h-16 w-16 rounded-2xl bg-slate-950 border border-slate-900 object-cover flex-shrink-0"
+                className="h-14 w-14 rounded-xl bg-slate-950 border border-slate-800 object-contain p-1 flex-shrink-0"
               />
             ) : (
-              <div className="h-16 w-16 rounded-2xl bg-slate-950 border border-slate-900 flex items-center justify-center flex-shrink-0">
-                <Briefcase className="h-7 w-7 text-slate-600" />
+              <div className="h-14 w-14 rounded-xl bg-slate-800 border border-slate-700/60 flex items-center justify-center flex-shrink-0 text-slate-400">
+                <Briefcase className="h-6 w-6" />
               </div>
             )}
             <div>
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="text-xl md:text-2xl font-bold tracking-tight text-white leading-tight">{job.title}</h1>
                 {job.isInternship && (
-                  <span className="bg-blue-500/10 border border-blue-500/20 text-blue-400 text-[10px] font-black px-2 py-0.5 rounded-full uppercase tracking-wider">
+                  <span className="bg-blue-950/60 border border-blue-800/60 text-blue-400 text-[11px] font-semibold px-2.5 py-0.5 rounded">
                     Internship
                   </span>
                 )}
               </div>
               <p className="text-sm font-semibold text-blue-400 mt-1">{job.company}</p>
-              <p className="text-xs text-slate-500 mt-1.5 flex items-center gap-3">
-                <span>Source: {job.source.toUpperCase()}</span>
-                <span>•</span>
-                <span>Posted: {new Date(job.postedAt).toLocaleDateString()}</span>
-              </p>
+              <div className="text-xs text-slate-400 mt-1 flex flex-wrap items-center gap-2.5">
+                <span className="capitalize font-medium">Source: {job.source}</span>
+                <span className="text-slate-600">•</span>
+                <span>Posted {new Date(job.postedAt).toLocaleDateString()}</span>
+              </div>
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-            <Button variant="glass" onClick={handleShare} className="p-3" aria-label="Share">
-              <Share2 className="h-4.5 w-4.5" />
+          {/* Action buttons */}
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
+            <Button
+              variant="outline"
+              size="md"
+              onClick={handleShare}
+              title="Share posting"
+              aria-label="Share posting"
+            >
+              <Share2 className="h-4 w-4" />
             </Button>
-            <Button variant="glass" onClick={() => setIsCLOpen(true)} className="p-3" aria-label="Cover Letter">
-              <FileText className="h-4.5 w-4.5" />
+            <Button
+              variant="outline"
+              size="md"
+              onClick={() => setIsCLOpen(true)}
+              title="Generate AI Cover Letter"
+            >
+              <FileText className="h-4 w-4" />
+              <span className="hidden sm:inline">Cover Letter</span>
             </Button>
             <Button
               variant="secondary"
+              size="md"
               onClick={handleSave}
               loading={saving}
               disabled={saved}
               className="flex-1 md:flex-initial"
             >
-              <Bookmark className="h-4.5 w-4.5" /> {saved ? "Saved" : "Save Job"}
+              <Bookmark className="h-4 w-4" /> {saved ? "Saved" : "Save Job"}
             </Button>
-            <a
-              href={job.applyUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex-1 md:flex-initial"
-            >
-              <Button variant="primary" className="w-full">
-                Apply Now <ExternalLink className="h-4 w-4" />
-              </Button>
-            </a>
+            {job.applyUrl && (
+              <a
+                href={job.applyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex-1 md:flex-initial"
+              >
+                <Button variant="primary" size="md" className="w-full">
+                  Apply Now <ExternalLink className="h-4 w-4" />
+                </Button>
+              </a>
+            )}
           </div>
         </Card>
 
         {/* Main Content Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* Left Column (8 cols): Description & Details */}
           <div className="lg:col-span-8 flex flex-col gap-6">
             {/* Meta Stats row */}
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs md:text-sm font-semibold text-slate-400">
-              <div className="flex flex-col gap-1 p-4 rounded-xl bg-slate-900/40 border border-white/5">
-                <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Salary Range</span>
-                <span className="text-slate-200 font-bold flex items-center gap-0.5">
-                  <DollarSign className="h-4 w-4 text-slate-500 -ml-1" />
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 text-xs font-medium text-slate-400">
+              <div className="flex flex-col gap-1 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <span className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold">Compensation</span>
+                <span className="text-slate-100 font-semibold text-sm flex items-center gap-0.5">
+                  <DollarSign className="h-4 w-4 text-slate-400 -ml-1" />
                   {formatSalary(job)}
                 </span>
               </div>
-              <div className="flex flex-col gap-1 p-4 rounded-xl bg-slate-900/40 border border-white/5">
-                <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Work Mode</span>
-                <span className="text-slate-200 font-bold flex items-center gap-1.5 capitalize">
-                  <MapPin className="h-4 w-4 text-slate-500" />
-                  {job.remoteType || "onsite"}
+              <div className="flex flex-col gap-1 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <span className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold">Work Mode</span>
+                <span className="text-slate-100 font-semibold text-sm flex items-center gap-1.5 capitalize">
+                  <MapPin className="h-4 w-4 text-slate-400" />
+                  {job.remoteType || "Onsite"}
                 </span>
               </div>
-              <div className="flex flex-col gap-1 p-4 rounded-xl bg-slate-900/40 border border-white/5">
-                <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Experience Range</span>
-                <span className="text-slate-200 font-bold flex items-center gap-1.5">
-                  <Briefcase className="h-4 w-4 text-slate-500" />
+              <div className="flex flex-col gap-1 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <span className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold">Experience</span>
+                <span className="text-slate-100 font-semibold text-sm flex items-center gap-1.5">
+                  <Briefcase className="h-4 w-4 text-slate-400" />
                   {job.experience || "Not Specified"}
                 </span>
               </div>
-              <div className="flex flex-col gap-1 p-4 rounded-xl bg-slate-900/40 border border-white/5">
-                <span className="text-[10px] text-slate-500 uppercase tracking-widest font-bold">Education</span>
-                <span className="text-slate-200 font-bold flex items-center gap-1.5">
-                  <GraduationCap className="h-4 w-4 text-slate-500" />
+              <div className="flex flex-col gap-1 p-3.5 rounded-lg bg-slate-900/60 border border-slate-800">
+                <span className="text-[11px] text-slate-500 uppercase tracking-wider font-semibold">Education</span>
+                <span className="text-slate-100 font-semibold text-sm flex items-center gap-1.5">
+                  <GraduationCap className="h-4 w-4 text-slate-400" />
                   {job.education || "Not Specified"}
                 </span>
               </div>

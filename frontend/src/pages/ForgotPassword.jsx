@@ -36,16 +36,12 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 overflow-hidden">
-      {/* Background Blobs */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-blue-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-indigo-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 text-white">
       <div className="w-full max-w-md z-10">
         <div className="mb-6">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-400 hover:text-white transition-all duration-300"
+            className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-400 hover:text-white transition-colors"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Login
@@ -53,10 +49,10 @@ const ForgotPassword = () => {
         </div>
 
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-white/5 border border-white/10 mb-4 animate-pulse">
+          <div className="inline-flex items-center justify-center p-3 rounded-xl bg-slate-900 border border-slate-800 mb-4">
             <ShieldQuestion className="h-6 w-6 text-blue-400" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
             Forgot Password
           </h1>
           <p className="text-slate-400 text-xs md:text-sm mt-2">
@@ -64,9 +60,9 @@ const ForgotPassword = () => {
           </p>
         </div>
 
-        <Card className="shadow-slate-900/50">
+        <Card>
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg p-3 text-xs md:text-sm mb-6 font-medium">
               {error}
             </div>
           )}

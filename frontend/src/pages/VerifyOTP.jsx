@@ -120,16 +120,12 @@ const VerifyOTP = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 overflow-hidden">
-      {/* Background Blur Blobs */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-blue-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-indigo-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 text-white">
       <div className="w-full max-w-lg z-10">
         <div className="mb-6">
           <button
             onClick={() => navigate("/login")}
-            className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-400 hover:text-white transition-all duration-300 cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-400 hover:text-white transition-colors cursor-pointer"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Login
@@ -137,10 +133,10 @@ const VerifyOTP = () => {
         </div>
 
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-white/5 border border-white/10 mb-4 animate-pulse">
+          <div className="inline-flex items-center justify-center p-3 rounded-xl bg-slate-900 border border-slate-800 mb-4">
             <ShieldCheck className="h-6 w-6 text-blue-400" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
             Security Verification
           </h1>
           <p className="text-slate-400 text-xs md:text-sm mt-2">
@@ -148,22 +144,22 @@ const VerifyOTP = () => {
           </p>
         </div>
 
-        <Card className="shadow-slate-900/50">
+        <Card>
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg p-3 text-xs md:text-sm mb-6 font-medium">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg p-3 text-xs md:text-sm mb-6 font-medium">
               {success}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="flex flex-col gap-6">
             {/* 6 digits input boxes */}
-            <div className="flex justify-between gap-2 md:gap-4">
+            <div className="flex justify-between gap-2 md:gap-3">
               {code.map((data, index) => (
                 <input
                   key={index}
@@ -174,7 +170,7 @@ const VerifyOTP = () => {
                   onChange={(e) => handleChange(e.target, index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   onPaste={handlePaste}
-                  className="w-12 h-12 md:w-14 md:h-14 text-center rounded-xl bg-slate-900 border border-slate-800 text-lg md:text-xl font-bold text-white focus:outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 transition-all duration-300"
+                  className="w-12 h-12 md:w-14 md:h-14 text-center rounded-lg bg-slate-950 border border-slate-800 text-lg md:text-xl font-bold text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
                 />
               ))}
             </div>

@@ -1,14 +1,15 @@
  import React from "react";
 
-const Card = ({ children, className = "", hoverEffect = false, onClick }) => {
+const Card = ({ children, className = "", hoverEffect = false, onClick, ...props }) => {
   return (
     <div
       onClick={onClick}
-      className={`rounded-2xl border border-white/5 bg-slate-900/40 backdrop-blur-xl p-6 md:p-8 text-white shadow-2xl transition-all duration-300 ${
+      className={`rounded-xl border border-slate-800/80 bg-slate-900/70 p-5 md:p-6 text-slate-100 shadow-sm transition-colors duration-150 ${
         hoverEffect
-          ? "hover:border-blue-500/30 hover:bg-slate-900/50 hover:shadow-blue-500/5 hover:-translate-y-1 cursor-pointer"
+          ? "hover:border-slate-700 hover:bg-slate-900/90 cursor-pointer"
           : ""
       } ${onClick ? "cursor-pointer" : ""} ${className}`}
+      {...props}
     >
       {children}
     </div>
