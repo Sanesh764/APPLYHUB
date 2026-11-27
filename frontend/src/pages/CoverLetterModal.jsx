@@ -72,25 +72,25 @@ const CoverLetterModal = ({ isOpen, onClose, jobId, jobTitle, companyName }) => 
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-xs p-4 animate-fade-in">
-      <div className="bg-slate-900 border border-slate-800 rounded-xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C1917]/50 backdrop-blur-xs p-4 animate-fade-in">
+      <div className="bg-white border border-[#EADBCA] rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[85vh]">
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4 bg-slate-950/60">
+        <div className="flex items-center justify-between border-b border-[#EADBCA] px-5 py-4 bg-[#FAF0DA]/50">
           <div className="flex items-center gap-2.5">
-            <div className="p-1.5 rounded-md bg-blue-600/10 border border-blue-500/20 text-blue-400">
+            <div className="p-1.5 rounded-xl bg-[#FAF0DA] border border-[#EADBCA] text-[#78350F] shadow-2xs">
               <FileText className="h-4 w-4" />
             </div>
             <div>
-              <h3 className="text-sm font-semibold text-white">Cover Letter Draft</h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
-                Tailored for <strong className="text-slate-300">{jobTitle}</strong> at <strong className="text-slate-300">{companyName}</strong>
+              <h3 className="text-sm font-bold text-[#1C1917] font-heading">Cover Letter Draft</h3>
+              <p className="text-[11px] text-[#57534E] mt-0.5 font-medium">
+                Tailored for <strong className="text-[#1C1917]">{jobTitle}</strong> at <strong className="text-[#1C1917]">{companyName}</strong>
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-1.5 rounded-xl text-[#78716C] hover:text-[#1C1917] hover:bg-[#FAF0DA] transition-colors cursor-pointer"
             aria-label="Close modal"
           >
             <X className="h-4 w-4" />
@@ -99,31 +99,31 @@ const CoverLetterModal = ({ isOpen, onClose, jobId, jobTitle, companyName }) => 
 
         {/* Content */}
         <div className="flex-1 overflow-y-auto p-5 flex flex-col gap-3">
-          <div className="bg-blue-950/30 border border-blue-800/40 rounded-lg p-3 text-xs text-slate-300 leading-relaxed">
+          <div className="bg-[#FFF9EE] border border-[#F0DFCA] rounded-xl p-3 text-xs text-[#44403C] leading-relaxed font-medium">
             Review and edit your generated letter before copying or printing. You can customize paragraphs directly in the text area below.
           </div>
 
           {loading ? (
             <div className="flex-1 flex flex-col items-center justify-center py-16 gap-3">
-              <Loader2 className="h-7 w-7 animate-spin text-blue-500" />
-              <p className="text-xs text-slate-400 font-medium">Generating customized cover letter...</p>
+              <Loader2 className="h-7 w-7 animate-spin text-[#B45309]" />
+              <p className="text-xs text-[#78716C] font-semibold">Generating customized cover letter...</p>
             </div>
           ) : error ? (
-            <div className="bg-rose-950/40 border border-rose-800/60 text-rose-300 rounded-lg p-3.5 text-xs font-medium">
+            <div className="bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] rounded-xl p-3.5 text-xs font-semibold shadow-2xs">
               {error}
             </div>
           ) : (
             <textarea
               value={letterText}
               onChange={(e) => setLetterText(e.target.value)}
-              className="flex-1 min-h-[280px] md:min-h-[350px] w-full rounded-lg bg-slate-950 border border-slate-800 p-4 text-slate-200 font-mono text-xs leading-relaxed focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-colors resize-none"
+              className="flex-1 min-h-[280px] md:min-h-[350px] w-full rounded-xl bg-[#FAF0DA]/25 border border-[#DECFC0] p-4 text-[#1C1917] font-mono text-xs leading-relaxed focus:outline-none focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/10 transition-colors resize-none shadow-2xs"
               placeholder="Cover letter text will appear here..."
             />
           )}
         </div>
 
         {/* Footer */}
-        <div className="border-t border-slate-800 px-5 py-3.5 bg-slate-950/60 flex flex-wrap items-center justify-between gap-3">
+        <div className="border-t border-[#EADBCA] px-5 py-3.5 bg-[#FAF0DA]/50 flex flex-wrap items-center justify-between gap-3">
           <Button
             type="button"
             variant="outline"

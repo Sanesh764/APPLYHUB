@@ -89,12 +89,16 @@ const VerifyOTP = () => {
 
     try {
       await verifyPhoneOTP(phone, otpString);
-      setSuccess("OTP verified! Redirecting...");
+      setSuccess("OTP verified! Redirecting to your workspace...");
       setTimeout(() => {
         navigate(redirectPath, { replace: true });
       }, 1000);
     } catch (err) {
-      setError(err);
+      const message =
+        typeof err === "string"
+          ? err
+          : err?.response?.data?.message || err?.message || "OTP verification failed.";
+      setError(message);
     } finally {
       setLoading(false);
     }
@@ -108,24 +112,28 @@ const VerifyOTP = () => {
 
     try {
       await sendPhoneOTP(phone);
-      setSuccess("A new OTP has been sent to your phone.");
+      setSuccess("A new OTP code has been sent to your phone.");
       setCooldown(60);
       setCode(new Array(6).fill(""));
       inputRefs.current[0].focus();
     } catch (err) {
-      setError(err);
+      const message =
+        typeof err === "string"
+          ? err
+          : err?.response?.data?.message || err?.message || "Failed to resend OTP.";
+      setError(message);
     } finally {
       setResending(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 text-white">
-      <div className="w-full max-w-lg z-10">
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-[#FFF4DE] p-4 md:p-8 text-[#1C1917]">
+      <div className="w-full max-w-lg z-10 py-8">
         <div className="mb-6">
           <button
             onClick={() => navigate("/login")}
-            className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 text-xs md:text-sm text-[#78716C] hover:text-[#1C1917] transition-colors cursor-pointer font-medium"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Login
@@ -133,26 +141,26 @@ const VerifyOTP = () => {
         </div>
 
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-xl bg-slate-900 border border-slate-800 mb-4">
-            <ShieldCheck className="h-6 w-6 text-blue-400" />
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-[#1C1917] border border-[#292524] mb-4 shadow-md">
+            <ShieldCheck className="h-6 w-6 text-[#F59E0B]" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#1C1917] tracking-tight">
             Security Verification
           </h1>
-          <p className="text-slate-400 text-xs md:text-sm mt-2">
-            We sent a 6-digit OTP code to <strong className="text-slate-200">{phone}</strong>.
+          <p className="text-[#78716C] text-xs md:text-sm mt-2">
+            We sent a 6-digit verification code to <strong className="text-[#1C1917] font-semibold">{phone}</strong>.
           </p>
         </div>
 
-        <Card>
+        <Card className="p-6 md:p-8">
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg p-3 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 text-xs md:text-sm mb-6 font-medium">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-lg p-3 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-3.5 text-xs md:text-sm mb-6 font-medium">
               {success}
             </div>
           )}
@@ -170,7 +178,7 @@ const VerifyOTP = () => {
                   onChange={(e) => handleChange(e.target, index)}
                   onKeyDown={(e) => handleKeyDown(e, index)}
                   onPaste={handlePaste}
-                  className="w-12 h-12 md:w-14 md:h-14 text-center rounded-lg bg-slate-950 border border-slate-800 text-lg md:text-xl font-bold text-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition-all"
+                  className="w-12 h-12 md:w-14 md:h-14 text-center rounded-xl bg-white border border-[#DECFC0] text-lg md:text-xl font-bold text-[#1C1917] focus:outline-none focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/10 transition-all shadow-2xs"
                 />
               ))}
             </div>
@@ -180,17 +188,17 @@ const VerifyOTP = () => {
             </Button>
           </form>
 
-          <div className="flex justify-between items-center mt-6">
-            <span className="text-xs md:text-sm text-slate-500 font-medium">
+          <div className="flex justify-between items-center mt-6 pt-5 border-t border-[#EADBCA]">
+            <span className="text-xs md:text-sm text-[#78716C] font-medium">
               Didn't receive code?
             </span>
             <button
               onClick={handleResend}
               disabled={cooldown > 0 || resending}
-              className={`inline-flex items-center gap-1.5 text-xs md:text-sm font-bold transition-all duration-300 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 text-xs md:text-sm font-semibold transition-all cursor-pointer ${
                 cooldown > 0 || resending
-                  ? "text-slate-600 cursor-not-allowed"
-                  : "text-blue-400 hover:text-blue-300"
+                  ? "text-[#A8A29E] cursor-not-allowed"
+                  : "text-[#B45309] hover:text-[#92400E]"
               }`}
             >
               <RotateCw className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`} />

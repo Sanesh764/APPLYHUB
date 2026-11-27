@@ -36,19 +36,17 @@ const VerifyEmail = () => {
   }, [email, token, verifyEmail]);
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 overflow-hidden">
-      {/* Background Blobs */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-blue-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-indigo-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-
-      <div className="w-full max-w-md z-10">
-        <Card className="text-center shadow-slate-900/50">
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-[#FFF4DE] p-4 md:p-8 overflow-hidden text-[#1C1917]">
+      <div className="w-full max-w-md z-10 py-8">
+        <Card className="text-center p-6 md:p-8">
           {status === "verifying" && (
             <div className="flex flex-col items-center gap-6 py-6">
-              <Loader2 className="h-16 w-16 animate-spin text-blue-500" />
+              <div className="p-4 rounded-2xl bg-[#FAF3E5] border border-[#E5D7BF]">
+                <Loader2 className="h-10 w-10 animate-spin text-[#B45309]" />
+              </div>
               <div>
-                <h1 className="text-2xl font-bold text-white">Verifying Email</h1>
-                <p className="text-slate-400 text-sm mt-2">
+                <h1 className="text-2xl font-bold text-[#1C1917] tracking-tight">Verifying Email</h1>
+                <p className="text-[#78716C] text-sm mt-2">
                   Please wait while we confirm your email verification link...
                 </p>
               </div>
@@ -57,12 +55,12 @@ const VerifyEmail = () => {
 
           {status === "success" && (
             <div className="flex flex-col items-center gap-6 py-6">
-              <div className="inline-flex p-4 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
-                <ShieldCheck className="h-16 w-16" />
+              <div className="inline-flex p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 shadow-2xs">
+                <ShieldCheck className="h-12 w-12" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-white">Email Verified!</h1>
-                <p className="text-slate-400 text-sm mt-2">{message}</p>
+                <h1 className="text-2xl font-bold text-[#1C1917] tracking-tight">Email Verified!</h1>
+                <p className="text-[#78716C] text-sm mt-2">{message}</p>
               </div>
               <Link to="/login" className="w-full mt-2">
                 <Button variant="primary" className="w-full">
@@ -74,15 +72,15 @@ const VerifyEmail = () => {
 
           {status === "error" && (
             <div className="flex flex-col items-center gap-6 py-6">
-              <div className="inline-flex p-4 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400">
-                <ShieldAlert className="h-16 w-16" />
+              <div className="inline-flex p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 shadow-2xs">
+                <ShieldAlert className="h-12 w-12" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-white">Verification Failed</h1>
-                <p className="text-slate-400 text-sm mt-2">{message}</p>
+                <h1 className="text-2xl font-bold text-[#1C1917] tracking-tight">Verification Failed</h1>
+                <p className="text-[#78716C] text-sm mt-2">{message}</p>
               </div>
               <div className="w-full flex flex-col gap-3 mt-2">
-                <Link to="/login">
+                <Link to="/login" className="w-full">
                   <Button variant="secondary" className="w-full">
                     Back to Login
                   </Button>

@@ -62,40 +62,40 @@ const ResetPassword = () => {
         navigate("/login", { replace: true });
       }, 2000);
     } catch (err) {
-      setError(err);
+      const message =
+        typeof err === "string"
+          ? err
+          : err?.response?.data?.message || err?.message || "Password reset failed.";
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 overflow-hidden">
-      {/* Background Blobs */}
-      <div className="absolute top-1/4 left-1/4 -translate-x-1/2 -translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-blue-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-      <div className="absolute bottom-1/4 right-1/4 translate-x-1/2 translate-y-1/2 w-72 md:w-96 h-72 md:h-96 rounded-full bg-indigo-600/10 blur-[80px] md:blur-[120px] pointer-events-none"></div>
-
-      <div className="w-full max-w-md z-10">
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-[#FFF4DE] p-4 md:p-8 overflow-hidden text-[#1C1917]">
+      <div className="w-full max-w-md z-10 py-8">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-white/5 border border-white/10 mb-4 animate-bounce">
-            <KeyRound className="h-6 w-6 text-blue-400" />
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-[#1C1917] border border-[#292524] mb-4 shadow-md">
+            <KeyRound className="h-6 w-6 text-[#F59E0B]" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-white tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#1C1917] tracking-tight">
             Reset Password
           </h1>
-          <p className="text-slate-400 text-xs md:text-sm mt-2">
+          <p className="text-[#78716C] text-xs md:text-sm mt-2">
             Establish a strong, unique password for your account.
           </p>
         </div>
 
-        <Card className="shadow-slate-900/50">
+        <Card className="p-6 md:p-8">
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 text-xs md:text-sm mb-6 font-medium">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
               {success}
             </div>
           )}
@@ -106,7 +106,7 @@ const ResetPassword = () => {
               name="password"
               label="New Password"
               type="password"
-              placeholder="••••••••"
+              placeholder="••••••••••••"
               value={formData.password}
               onChange={handleInputChange}
               required
@@ -118,7 +118,7 @@ const ResetPassword = () => {
               name="confirmPassword"
               label="Confirm New Password"
               type="password"
-              placeholder="••••••••"
+              placeholder="••••••••••••"
               value={formData.confirmPassword}
               onChange={handleInputChange}
               required
@@ -138,9 +138,9 @@ const ResetPassword = () => {
           </form>
         </Card>
 
-        <div className="text-center mt-6 text-xs md:text-sm text-slate-500 font-medium">
+        <div className="text-center mt-6 text-xs md:text-sm text-[#78716C] font-medium">
           Remembered your password?{" "}
-          <Link to="/login" className="text-blue-400 hover:text-blue-300 font-bold transition-all duration-300">
+          <Link to="/login" className="text-[#B45309] hover:text-[#92400E] font-bold transition-all">
             Sign In
           </Link>
         </div>

@@ -94,15 +94,15 @@ const Profile = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 lg:p-10">
+    <div className="min-h-screen bg-[#FFF4DE] text-[#1C1917] p-4 md:p-8 lg:p-10">
       <div className="max-w-6xl mx-auto">
         {/* Profile Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-slate-800">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-[#EADBCA]">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#1C1917] font-heading">
               Account & Security
             </h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <p className="text-sm text-[#57534E] mt-1">
               Manage your personal credentials, active devices, and session security.
             </p>
           </div>
@@ -114,41 +114,41 @@ const Profile = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Column 1: Info Card */}
           <div className="lg:col-span-1 flex flex-col gap-6">
-            <Card className="p-6">
+            <Card className="p-6 bg-white border-[#EADBCA]">
               <div className="flex flex-col items-center text-center gap-3">
-                <div className="h-20 w-20 rounded-full bg-blue-600 flex items-center justify-center text-2xl font-bold text-white border border-blue-500/30">
+                <div className="h-20 w-20 rounded-2xl bg-[#1C1917] flex items-center justify-center text-2xl font-black text-[#FFF8ED] border border-[#2C2724] shadow-xs">
                   {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-white">{user?.name}</h2>
-                  <span className="inline-block mt-1 bg-blue-950/60 text-blue-400 border border-blue-800/60 text-[11px] font-semibold px-2.5 py-0.5 rounded capitalize">
+                  <h2 className="text-lg font-bold text-[#1C1917] font-heading">{user?.name}</h2>
+                  <span className="inline-block mt-1 bg-[#FAF0DA] text-[#78350F] border border-[#EADBCA] text-[11px] font-bold px-2.5 py-0.5 rounded-lg capitalize">
                     {user?.role} Account
                   </span>
                 </div>
               </div>
 
-              <div className="mt-6 flex flex-col gap-3.5 border-t border-slate-800 pt-5">
+              <div className="mt-6 flex flex-col gap-3.5 border-t border-[#EADBCA] pt-5">
                 <div>
-                  <span className="text-xs text-slate-400 font-medium block mb-1">Email Address</span>
-                  <div className="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm">
-                    <span className="text-slate-300 overflow-hidden text-ellipsis whitespace-nowrap">{user?.email}</span>
+                  <span className="text-xs text-[#78716C] font-semibold block mb-1">Email Address</span>
+                  <div className="flex items-center justify-between bg-[#FAF0DA]/50 border border-[#EADBCA] rounded-xl px-3.5 py-2.5 text-sm">
+                    <span className="text-[#1C1917] font-medium overflow-hidden text-ellipsis whitespace-nowrap">{user?.email}</span>
                     {user?.isEmailVerified ? (
-                      <ShieldCheck className="h-4 w-4 text-emerald-400 flex-shrink-0" title="Verified" />
+                      <ShieldCheck className="h-4 w-4 text-[#047857] flex-shrink-0" title="Verified" />
                     ) : (
-                      <ShieldAlert className="h-4 w-4 text-rose-400 flex-shrink-0" title="Unverified" />
+                      <ShieldAlert className="h-4 w-4 text-[#BE123C] flex-shrink-0" title="Unverified" />
                     )}
                   </div>
                 </div>
 
                 <div>
-                  <span className="text-xs text-slate-400 font-medium block mb-1">Phone Number</span>
-                  <div className="flex items-center justify-between bg-slate-950 border border-slate-800 rounded-lg px-3.5 py-2.5 text-sm">
-                    <span className="text-slate-300">{user?.phone || "Not Configured"}</span>
+                  <span className="text-xs text-[#78716C] font-semibold block mb-1">Phone Number</span>
+                  <div className="flex items-center justify-between bg-[#FAF0DA]/50 border border-[#EADBCA] rounded-xl px-3.5 py-2.5 text-sm">
+                    <span className="text-[#1C1917] font-medium">{user?.phone || "Not Configured"}</span>
                     {user?.phone && (
                       user?.isPhoneVerified ? (
-                        <ShieldCheck className="h-4 w-4 text-emerald-400 flex-shrink-0" title="Verified" />
+                        <ShieldCheck className="h-4 w-4 text-[#047857] flex-shrink-0" title="Verified" />
                       ) : (
-                        <ShieldAlert className="h-4 w-4 text-rose-400 flex-shrink-0" title="Unverified" />
+                        <ShieldAlert className="h-4 w-4 text-[#BE123C] flex-shrink-0" title="Unverified" />
                       )
                     )}
                   </div>
@@ -160,16 +160,16 @@ const Profile = () => {
           {/* Column 2 & 3: Tabs / Action Panels */}
           <div className="lg:col-span-2 flex flex-col gap-6">
             {/* Active Sessions Panel */}
-            <Card className="p-6">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-4 mb-5">
+            <Card className="p-6 bg-white border-[#EADBCA]">
+              <div className="flex items-center justify-between border-b border-[#EADBCA] pb-4 mb-5">
                 <div className="flex items-center gap-2">
-                  <Monitor className="h-4 w-4 text-blue-400" />
-                  <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-200">Active Device Sessions</h3>
+                  <Monitor className="h-4 w-4 text-[#B45309]" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C1917] font-heading">Active Device Sessions</h3>
                 </div>
                 <button
                   type="button"
                   onClick={handleRevokeAllOthers}
-                  className="text-xs text-rose-400 hover:text-rose-300 font-medium transition-colors cursor-pointer"
+                  className="text-xs text-[#BE123C] hover:text-[#9F1239] font-bold transition-colors cursor-pointer"
                 >
                   Log Out All Devices
                 </button>
@@ -177,35 +177,35 @@ const Profile = () => {
 
               {sessionsLoading ? (
                 <div className="py-10 flex justify-center">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-t-blue-500 border-r-transparent border-b-blue-500 border-l-transparent" />
+                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-t-[#B45309] border-r-transparent border-b-[#B45309] border-l-transparent" />
                 </div>
               ) : sessionsError ? (
-                <p className="text-xs text-rose-400 font-medium">{sessionsError}</p>
+                <p className="text-xs text-[#BE123C] font-semibold">{sessionsError}</p>
               ) : (
                 <div className="flex flex-col gap-3">
                   {sessions.map((sess) => (
                     <div
                       key={sess.id}
-                      className={`flex items-center justify-between p-3.5 rounded-lg border transition-colors ${
+                      className={`flex items-center justify-between p-3.5 rounded-xl border transition-all duration-150 ${
                         sess.isCurrent
-                          ? "bg-blue-950/20 border-blue-800/40"
-                          : "bg-slate-950 border-slate-800/80 hover:border-slate-700"
+                          ? "bg-[#FFF9EE] border-[#DECFC0] shadow-2xs"
+                          : "bg-white border-[#EADBCA] hover:border-[#D0BEA7] shadow-2xs"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-md ${sess.isCurrent ? "bg-blue-600/10 text-blue-400" : "bg-slate-900 text-slate-400"}`}>
+                        <div className={`p-2 rounded-xl ${sess.isCurrent ? "bg-[#FAF0DA] text-[#78350F] border border-[#EADBCA]" : "bg-[#FAF0DA]/50 text-[#78716C] border border-[#EADBCA]"}`}>
                           <Monitor className="h-4 w-4" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
-                            <span className="text-xs font-semibold text-slate-100">{sess.device}</span>
+                            <span className="text-xs font-bold text-[#1C1917]">{sess.device}</span>
                             {sess.isCurrent && (
-                              <span className="bg-blue-950/60 border border-blue-800/60 text-blue-400 text-[10px] font-semibold px-2 py-0.2 rounded">
+                              <span className="bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-bold px-2 py-0.5 rounded-md">
                                 Current Device
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-slate-500 mt-0.5">
+                          <p className="text-[11px] text-[#78716C] mt-0.5 font-medium">
                             IP: {sess.ipAddress} • Last Active: {new Date(sess.lastActive).toLocaleDateString()}
                           </p>
                         </div>
@@ -215,7 +215,7 @@ const Profile = () => {
                         <button
                           type="button"
                           onClick={() => handleRevokeSession(sess.id)}
-                          className="p-1.5 text-slate-400 hover:text-rose-400 transition-colors rounded hover:bg-rose-950/30 cursor-pointer"
+                          className="p-1.5 text-[#A8A29E] hover:text-[#BE123C] transition-colors rounded-lg hover:bg-[#FFF1F2] cursor-pointer"
                           title="Revoke Device Access"
                           aria-label="Revoke Device Access"
                         >
@@ -229,20 +229,20 @@ const Profile = () => {
             </Card>
 
             {/* Change Password Panel */}
-            <Card className="p-6">
-              <div className="flex items-center gap-2 border-b border-slate-800 pb-4 mb-5">
-                <KeyRound className="h-4 w-4 text-blue-400" />
-                <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-200">Change Password</h3>
+            <Card className="p-6 bg-white border-[#EADBCA]">
+              <div className="flex items-center gap-2 border-b border-[#EADBCA] pb-4 mb-5">
+                <KeyRound className="h-4 w-4 text-[#B45309]" />
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C1917] font-heading">Change Password</h3>
               </div>
 
               {passwordError && (
-                <div className="bg-rose-950/40 border border-rose-800/60 text-rose-300 rounded-lg p-3 text-xs mb-5 font-medium">
+                <div className="bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] rounded-xl p-3 text-xs mb-5 font-semibold shadow-2xs">
                   {passwordError}
                 </div>
               )}
 
               {passwordSuccess && (
-                <div className="bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 rounded-lg p-3 text-xs mb-5 font-medium">
+                <div className="bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] rounded-xl p-3 text-xs mb-5 font-semibold shadow-2xs">
                   {passwordSuccess}
                 </div>
               )}

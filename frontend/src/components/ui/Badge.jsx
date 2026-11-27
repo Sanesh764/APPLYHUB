@@ -2,25 +2,26 @@ import React from "react";
 
 const Badge = ({
   children,
-  variant = "default", // default, success, warning, danger, info, blue
+  variant = "default", // default, success, warning, danger, info, blue, brand
   size = "md", // sm, md
   className = "",
 }) => {
   const baseStyle =
-    "inline-flex items-center font-medium rounded-md border tracking-tight select-none";
+    "inline-flex items-center font-semibold rounded-lg border tracking-tight select-none";
 
   const sizeStyles = {
-    sm: "text-[11px] px-2 py-0.5 leading-4",
-    md: "text-xs px-2.5 py-0.5 leading-4",
+    sm: "text-[11px] px-2 py-0.5 leading-4 gap-1",
+    md: "text-xs px-2.5 py-0.5 leading-4 gap-1.5",
   };
 
   const variants = {
-    default: "bg-slate-800/80 text-slate-300 border-slate-700/80",
-    blue: "bg-blue-950/60 text-blue-400 border-blue-800/60",
-    info: "bg-cyan-950/60 text-cyan-400 border-cyan-800/60",
-    success: "bg-emerald-950/60 text-emerald-400 border-emerald-800/60",
-    warning: "bg-amber-950/60 text-amber-400 border-amber-800/60",
-    danger: "bg-rose-950/60 text-rose-400 border-rose-800/60",
+    default: "bg-[#FAF0DE] text-[#57534E] border-[#EADBCA]",
+    blue: "bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]",
+    info: "bg-[#F0FDFA] text-[#0F766E] border-[#99F6E4]",
+    success: "bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]",
+    warning: "bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]",
+    danger: "bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]",
+    brand: "bg-[#FFF4DE] text-[#78350F] border-[#E5D2B8]",
   };
 
   return (

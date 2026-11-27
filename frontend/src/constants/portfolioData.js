@@ -9,16 +9,8 @@ export const personalInfo = {
 };
 
 export const socialLinks = [
-  { name: "GitHub", url: "https://github.com/Sanesh764", icon: "github" },
-  {
-    name: "LinkedIn",
-    url: "https://www.linkedin.com/in/sanesh-kumar-1802b1293/",
-    icon: "linkedin",
-  },
+  { name: "GitHub", url: "https://github.com/Sanesh764", icon: "github"},
+  { name: "LinkedIn",url: "https://www.linkedin.com/in/sanesh7644/",icon: "linkedin"},
   { name: "Twitter", url: "https://x.com/Sanesh847", icon: "twitter" },
-  {
-    name: "LeetCode",
-    url: "https://leetcode.com/u/sanesh7644/",
-    icon: "leetcode",
-  },
+  { name: "LeetCode",url: "https://leetcode.com/u/sanesh7644/",icon: "leetcode"},
 ];

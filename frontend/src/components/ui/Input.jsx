@@ -18,7 +18,7 @@ const Input = forwardRef(
         {label && (
           <label
             htmlFor={id}
-            className="text-xs font-medium text-slate-300 tracking-tight"
+            className="text-xs font-semibold text-[#292524] tracking-tight"
           >
             {label}
           </label>
@@ -28,15 +28,15 @@ const Input = forwardRef(
           type={type}
           ref={ref}
           placeholder={placeholder}
-          className={`w-full rounded-lg bg-slate-950 border ${
+          className={`w-full rounded-xl bg-white border ${
             error
-              ? "border-rose-500/80 focus:border-rose-500 focus:ring-2 focus:ring-rose-500/20"
-              : "border-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20"
-          } py-2.5 px-3.5 text-sm text-slate-100 placeholder-slate-500 focus:outline-none transition-colors`}
+              ? "border-[#E11D48] focus:border-[#BE123C] focus:ring-2 focus:ring-[#BE123C]/15"
+              : "border-[#DECFC0] focus:border-[#1C1917] focus:ring-2 focus:ring-[#1C1917]/10"
+          } py-2.5 px-3.5 text-sm text-[#1C1917] placeholder-[#A8A29E] focus:outline-none transition-all duration-150 shadow-2xs`}
           {...props}
         />
         {error && (
-          <span className="text-xs text-rose-400 font-medium mt-0.5">
+          <span className="text-xs text-[#BE123C] font-medium mt-0.5">
             {error}
           </span>
         )}

@@ -229,7 +229,7 @@ class AuthController {
    * Refresh Token
    */
   refreshToken = asyncHandler(async (req, res) => {
-    const refreshToken = req.cookies.refreshToken || req.body.refreshToken;
+    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
     if (!refreshToken) {
       throw new ValidationError("Refresh token is missing.", "refreshToken");
     }
@@ -259,7 +259,7 @@ class AuthController {
    * Logout from Current Device
    */
   logout = asyncHandler(async (req, res) => {
-    const refreshToken = req.cookies.refreshToken || req.body.refreshToken;
+    const refreshToken = req.cookies?.refreshToken || req.body?.refreshToken;
     const ip = getClientIp(req);
     const ua = req.headers["user-agent"] || "Unknown";
     const device = getClientDevice(req);
@@ -315,7 +315,7 @@ class AuthController {
     const activeSessions = await tokenService.getActiveSessions(userId);
 
     // Map sessions and indicate the current one
-    const currentTokenHash = req.cookies.refreshToken
+    const currentTokenHash = req.cookies?.refreshToken
       ? tokenService.hashToken(req.cookies.refreshToken)
       : null;
 

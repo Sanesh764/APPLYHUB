@@ -15,7 +15,7 @@ const Button = ({
   ...props
 }) => {
   const baseStyle =
-    "inline-flex items-center justify-center font-medium tracking-tight rounded-lg transition-colors duration-150 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
+    "inline-flex items-center justify-center font-semibold tracking-tight rounded-xl transition-all duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B45309]/30 focus-visible:ring-offset-2 focus-visible:ring-offset-[#FFF4DE] disabled:opacity-50 disabled:pointer-events-none cursor-pointer";
 
   const sizeStyles = {
     sm: "h-8 px-3 text-xs gap-1.5",
@@ -25,17 +25,17 @@ const Button = ({
 
   const variants = {
     primary:
-      "bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white shadow-sm border border-blue-500/30",
+      "bg-[#1C1917] hover:bg-[#2C2724] active:bg-[#12100E] text-[#FFF8ED] shadow-sm hover:shadow border border-[#2C2724]",
     secondary:
-      "bg-slate-800 hover:bg-slate-700 active:bg-slate-800 text-slate-100 border border-slate-700/80 shadow-sm",
+      "bg-white hover:bg-[#FAF3E5] active:bg-[#F3E6D0] text-[#1C1917] border border-[#DECFC0] hover:border-[#C4B29E] shadow-xs",
     outline:
-      "bg-transparent hover:bg-slate-800/80 active:bg-slate-800 text-slate-300 hover:text-white border border-slate-700",
+      "bg-transparent hover:bg-[#F6EBD7] active:bg-[#EFE0C7] text-[#292524] hover:text-[#1C1917] border border-[#DACBB4] hover:border-[#C5B39A]",
     ghost:
-      "bg-transparent hover:bg-slate-800/70 active:bg-slate-800 text-slate-400 hover:text-white",
+      "bg-transparent hover:bg-[#F5EAD4] active:bg-[#EDDEC4] text-[#57534E] hover:text-[#1C1917]",
     danger:
-      "bg-rose-600 hover:bg-rose-500 active:bg-rose-700 text-white shadow-sm",
+      "bg-[#BE123C] hover:bg-[#9F1239] active:bg-[#881337] text-white shadow-xs",
     glass:
-      "bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-800 hover:border-slate-700 shadow-sm",
+      "bg-white/90 hover:bg-white text-[#1C1917] border border-[#DECFC0] hover:border-[#C4B29E] shadow-xs backdrop-blur-xs",
   };
 
   return (

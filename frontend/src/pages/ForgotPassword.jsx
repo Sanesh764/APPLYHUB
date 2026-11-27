@@ -29,19 +29,23 @@ const ForgotPassword = () => {
       const msg = await forgotPassword(email);
       setSuccess(msg || "If the email exists, a password reset link has been sent.");
     } catch (err) {
-      setError(err);
+      const message =
+        typeof err === "string"
+          ? err
+          : err?.response?.data?.message || err?.message || "Password reset request failed.";
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="relative min-h-screen w-full flex items-center justify-center bg-slate-950 p-4 md:p-6 text-white">
-      <div className="w-full max-w-md z-10">
+    <div className="relative min-h-screen w-full flex items-center justify-center bg-[#FFF4DE] p-4 md:p-8 text-[#1C1917]">
+      <div className="w-full max-w-md z-10 py-8">
         <div className="mb-6">
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 text-xs md:text-sm text-slate-400 hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 text-xs md:text-sm text-[#78716C] hover:text-[#1C1917] transition-colors font-medium"
           >
             <ArrowLeft className="h-4 w-4" />
             Back to Login
@@ -49,26 +53,26 @@ const ForgotPassword = () => {
         </div>
 
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center p-3 rounded-xl bg-slate-900 border border-slate-800 mb-4">
-            <ShieldQuestion className="h-6 w-6 text-blue-400" />
+          <div className="inline-flex items-center justify-center p-3 rounded-2xl bg-[#1C1917] border border-[#292524] mb-4 shadow-md">
+            <ShieldQuestion className="h-6 w-6 text-[#F59E0B]" />
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold text-white tracking-tight">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#1C1917] tracking-tight">
             Forgot Password
           </h1>
-          <p className="text-slate-400 text-xs md:text-sm mt-2">
-            No worries! Enter your email and we'll send you recovery steps.
+          <p className="text-[#78716C] text-xs md:text-sm mt-2">
+            No worries! Enter your registered email and we'll send recovery instructions.
           </p>
         </div>
 
-        <Card>
+        <Card className="p-6 md:p-8">
           {error && (
-            <div className="bg-red-500/10 border border-red-500/20 text-red-400 rounded-lg p-3 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 text-xs md:text-sm mb-6 font-medium">
               {error}
             </div>
           )}
 
           {success && (
-            <div className="bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
+            <div className="bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl p-4 text-xs md:text-sm mb-6 font-medium">
               {success}
             </div>
           )}
@@ -79,7 +83,7 @@ const ForgotPassword = () => {
               name="email"
               label="Email Address"
               type="email"
-              placeholder="john@example.com"
+              placeholder="user@example.com"
               value={email}
               onChange={(e) => {
                 setEmail(e.target.value);

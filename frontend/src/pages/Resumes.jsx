@@ -137,20 +137,20 @@ const Resumes = () => {
   const activeResume = resumes.find((r) => r.isActive);
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 p-4 md:p-8 lg:p-10">
+    <div className="min-h-screen bg-[#FFF4DE] text-[#1C1917] p-4 md:p-8 lg:p-10">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
           <div>
-            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-white">Resume Center</h1>
-            <p className="text-sm text-slate-400 mt-1">
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-[#1C1917] font-heading">Resume Center</h1>
+            <p className="text-sm text-[#57534E] mt-1">
               Upload your resume versions to extract skills, evaluate ATS compatibility, and tailor for roles.
             </p>
           </div>
           {activeResume && (
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 font-medium">Active Version:</span>
-              <span className="px-2.5 py-1 rounded-md bg-blue-950/60 border border-blue-800/60 text-blue-400 text-xs font-semibold">
+              <span className="text-xs text-[#78716C] font-semibold">Active Version:</span>
+              <span className="px-3 py-1 rounded-xl bg-white border border-[#EADBCA] text-[#1C1917] text-xs font-bold shadow-2xs">
                 V{activeResume.version} ({activeResume.fileName})
               </span>
             </div>
@@ -158,13 +158,13 @@ const Resumes = () => {
         </div>
 
         {error && (
-          <div className="bg-rose-950/40 border border-rose-800/60 text-rose-300 rounded-lg p-3.5 text-sm mb-6 font-medium">
+          <div className="bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] rounded-xl p-3.5 text-sm mb-6 font-semibold shadow-2xs">
             {error}
           </div>
         )}
 
         {success && (
-          <div className="bg-emerald-950/40 border border-emerald-800/60 text-emerald-300 rounded-lg p-3.5 text-sm mb-6 font-medium">
+          <div className="bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] rounded-xl p-3.5 text-sm mb-6 font-semibold shadow-2xs">
             {success}
           </div>
         )}
@@ -173,7 +173,7 @@ const Resumes = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Upload Area Card */}
           <div className="lg:col-span-1 flex flex-col gap-6">
-            <Card className="flex flex-col justify-center items-center h-72 min-h-72 border-dashed border-slate-700/80 hover:border-blue-500/50 bg-slate-900/40 hover:bg-slate-900/60 transition-colors relative">
+            <Card className="flex flex-col justify-center items-center h-72 min-h-72 border-dashed border-[#D6C4AC] hover:border-[#B45309] bg-white hover:bg-[#FAF3E5] transition-all relative rounded-2xl shadow-xs">
               <div
                 onDragOver={handleDragOver}
                 onDrop={handleDrop}
@@ -190,23 +190,23 @@ const Resumes = () => {
 
                 {uploading ? (
                   <div className="flex flex-col items-center gap-3 w-full px-6">
-                    <Loader2 className="h-8 w-8 animate-spin text-blue-500" />
-                    <p className="text-sm font-semibold text-slate-200">Parsing Document...</p>
-                    <div className="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden mt-1">
+                    <Loader2 className="h-8 w-8 animate-spin text-[#B45309]" />
+                    <p className="text-sm font-bold text-[#1C1917]">Parsing Document...</p>
+                    <div className="w-full bg-[#FAF0DA] h-2 rounded-full overflow-hidden mt-1 border border-[#EADBCA]">
                       <div
-                        className="bg-blue-600 h-full rounded-full transition-all duration-300"
+                        className="bg-[#B45309] h-full rounded-full transition-all duration-300"
                         style={{ width: `${uploadProgress}%` }}
                       />
                     </div>
-                    <span className="text-xs text-slate-500 font-medium">{uploadProgress}% complete</span>
+                    <span className="text-xs text-[#78716C] font-semibold">{uploadProgress}% complete</span>
                   </div>
                 ) : (
                   <>
-                    <div className="p-3.5 rounded-xl bg-blue-600/10 border border-blue-500/20 text-blue-400 mb-3">
+                    <div className="p-3.5 rounded-2xl bg-[#FAF0DA] border border-[#EADBCA] text-[#B45309] mb-3 shadow-2xs">
                       <Upload className="h-6 w-6" />
                     </div>
-                    <h3 className="text-base font-semibold text-white">Upload New Resume</h3>
-                    <p className="text-xs text-slate-400 mt-1 max-w-xs leading-relaxed">
+                    <h3 className="text-base font-bold text-[#1C1917] font-heading">Upload New Resume</h3>
+                    <p className="text-xs text-[#57534E] mt-1 max-w-xs leading-relaxed font-medium">
                       Drag & drop your file here, or browse. Supports PDF, DOCX or TXT up to 5MB.
                     </p>
                   </>
@@ -216,10 +216,10 @@ const Resumes = () => {
 
             {/* Custom Scan Form */}
             {activeResume && (
-              <Card className="p-5">
-                <div className="flex items-center gap-2 border-b border-slate-800 pb-3 mb-4">
-                  <Target className="h-4 w-4 text-blue-400" />
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-300">
+              <Card className="p-5 bg-white border-[#EADBCA]">
+                <div className="flex items-center gap-2 border-b border-[#EADBCA] pb-3 mb-4">
+                  <Target className="h-4 w-4 text-[#B45309]" />
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-[#1C1917] font-heading">
                     Scan Against Specific Role
                   </h3>
                 </div>
@@ -242,31 +242,31 @@ const Resumes = () => {
           {/* Active Resume ATS Metrics */}
           <div className="lg:col-span-2">
             {loading ? (
-              <Card className="h-full flex items-center justify-center py-20">
-                <Loader2 className="h-7 w-7 animate-spin text-blue-500" />
+              <Card className="h-full flex items-center justify-center py-20 bg-white border-[#EADBCA]">
+                <Loader2 className="h-7 w-7 animate-spin text-[#B45309]" />
               </Card>
             ) : !activeResume ? (
-              <Card className="h-full flex flex-col items-center justify-center py-16 text-center border-dashed">
-                <FileText className="h-12 w-12 text-slate-600 mb-3" />
-                <h3 className="text-base font-semibold text-white">No Active Resume Found</h3>
-                <p className="text-slate-400 text-xs mt-1 max-w-sm px-4 leading-relaxed">
+              <Card className="h-full flex flex-col items-center justify-center py-16 text-center border-dashed border-[#D6C4AC] bg-white/70">
+                <FileText className="h-12 w-12 text-[#A8A29E] mb-3" />
+                <h3 className="text-base font-bold text-[#1C1917] font-heading">No Active Resume Found</h3>
+                <p className="text-[#57534E] text-xs mt-1 max-w-sm px-4 leading-relaxed font-medium">
                   Upload your resume in the dropzone to evaluate keyword compatibility, missing skills, and scoring.
                 </p>
               </Card>
             ) : (
-              <Card className="h-full p-6 flex flex-col justify-between">
+              <Card className="h-full p-6 flex flex-col justify-between bg-white border-[#EADBCA]">
                 <div>
                   {/* ATS Header Details */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800 pb-5 mb-5">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-[#EADBCA] pb-5 mb-5">
                     <div className="flex items-center gap-3.5">
-                      <div className="p-2.5 bg-blue-600/10 border border-blue-500/20 text-blue-400 rounded-lg">
+                      <div className="p-2.5 bg-[#FAF0DA] border border-[#EADBCA] text-[#78350F] rounded-xl shadow-2xs">
                         <FileText className="h-5 w-5" />
                       </div>
                       <div>
-                        <h3 className="text-base font-bold text-white truncate max-w-xs md:max-w-md">
+                        <h3 className="text-base font-bold text-[#1C1917] truncate max-w-xs md:max-w-md font-heading">
                           {activeResume.fileName}
                         </h3>
-                        <p className="text-xs text-slate-400 mt-0.5">
+                        <p className="text-xs text-[#57534E] mt-0.5 font-medium">
                           Version {activeResume.version} • Uploaded {new Date(activeResume.createdAt).toLocaleDateString()}
                         </p>
                       </div>
@@ -275,12 +275,12 @@ const Resumes = () => {
                     {/* ATS Gauge Badge */}
                     <div className="flex items-center gap-3">
                       <div className="flex flex-col items-end">
-                        <span className="text-[10px] text-slate-500 uppercase tracking-wider font-semibold">ATS Compatibility</span>
-                        <span className="text-xs font-semibold text-blue-400 capitalize">
+                        <span className="text-[10px] text-[#78716C] uppercase tracking-wider font-bold">ATS Compatibility</span>
+                        <span className="text-xs font-bold text-[#B45309] capitalize">
                           {activeResume.atsAnalysis.quality || "Moderate"} Fit
                         </span>
                       </div>
-                      <div className="h-12 w-12 rounded-xl bg-blue-950/60 border border-blue-800/60 flex items-center justify-center text-blue-300 font-bold text-lg">
+                      <div className="h-12 w-12 rounded-2xl bg-[#FFF4DE] border border-[#DECFC0] flex items-center justify-center text-[#78350F] font-black text-lg shadow-2xs">
                         {activeResume.atsAnalysis.atsScore}
                       </div>
                     </div>
@@ -290,14 +290,14 @@ const Resumes = () => {
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                     {/* Strong Skills */}
                     <div>
-                      <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider block mb-2">
+                      <span className="text-xs text-[#57534E] font-bold uppercase tracking-wider block mb-2 font-heading">
                         Demonstrated Assets ({activeResume.atsAnalysis.strongSkills?.length || 0})
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {activeResume.atsAnalysis.strongSkills.map((s, i) => (
                           <span
                             key={i}
-                            className="bg-emerald-950/50 border border-emerald-800/50 text-emerald-400 text-xs px-2.5 py-0.5 rounded font-medium"
+                            className="bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-xs px-2.5 py-1 rounded-lg font-semibold"
                           >
                             {s}
                           </span>
@@ -307,14 +307,14 @@ const Resumes = () => {
 
                     {/* Missing Skills */}
                     <div>
-                      <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider block mb-2">
+                      <span className="text-xs text-[#57534E] font-bold uppercase tracking-wider block mb-2 font-heading">
                         Target Skill Gaps ({activeResume.atsAnalysis.missingSkills?.length || 0})
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {activeResume.atsAnalysis.missingSkills.map((s, i) => (
                           <span
                             key={i}
-                            className="bg-rose-950/50 border border-rose-800/50 text-rose-400 text-xs px-2.5 py-0.5 rounded font-medium"
+                            className="bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] text-xs px-2.5 py-1 rounded-lg font-semibold"
                           >
                             {s}
                           </span>
@@ -326,14 +326,14 @@ const Resumes = () => {
 
                 {/* Suggestions */}
                 {Array.isArray(activeResume.atsAnalysis.improvementSuggestions) && activeResume.atsAnalysis.improvementSuggestions.length > 0 && (
-                  <div className="border-t border-slate-800 pt-4 mt-5">
-                    <span className="text-xs text-slate-400 font-semibold uppercase tracking-wider block mb-2.5">
+                  <div className="border-t border-[#EADBCA] pt-4 mt-5">
+                    <span className="text-xs text-[#57534E] font-bold uppercase tracking-wider block mb-2.5 font-heading">
                       Optimization Recommendations
                     </span>
                     <ul className="flex flex-col gap-2">
                       {activeResume.atsAnalysis.improvementSuggestions.map((s, i) => (
-                        <li key={i} className="flex gap-2 text-xs text-slate-300 leading-relaxed">
-                          <CheckCircle2 className="h-4 w-4 text-blue-500 flex-shrink-0 mt-0.5" />
+                        <li key={i} className="flex gap-2 text-xs text-[#44403C] leading-relaxed font-medium">
+                          <CheckCircle2 className="h-4 w-4 text-[#047857] flex-shrink-0 mt-0.5" />
                           <span>{s}</span>
                         </li>
                       ))}
@@ -346,10 +346,10 @@ const Resumes = () => {
         </div>
 
         {/* Bottom Panel: Version History */}
-        <Card className="p-0 overflow-hidden">
-          <div className="border-b border-slate-800 p-5 flex items-center justify-between">
-            <h3 className="text-base font-semibold text-white">Upload History & Versioning</h3>
-            <span className="bg-slate-950 border border-slate-800 text-xs text-slate-400 px-2.5 py-0.5 rounded-full font-medium">
+        <Card className="p-0 overflow-hidden bg-white border-[#EADBCA]">
+          <div className="border-b border-[#EADBCA] p-5 flex items-center justify-between bg-[#FAF0DA]/50">
+            <h3 className="text-base font-bold text-[#1C1917] font-heading">Upload History & Versioning</h3>
+            <span className="bg-white border border-[#EADBCA] text-xs text-[#57534E] px-3 py-1 rounded-full font-bold shadow-2xs">
               {resumes.length} total versions
             </span>
           </div>
@@ -357,55 +357,55 @@ const Resumes = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-800 bg-slate-950/60 text-xs font-semibold text-slate-400 uppercase tracking-wider">
-                  <th className="py-3 px-5">Version</th>
-                  <th className="py-3 px-5">File Name</th>
-                  <th className="py-3 px-5">Uploaded</th>
-                  <th className="py-3 px-5">ATS Score</th>
-                  <th className="py-3 px-5">Status</th>
-                  <th className="py-3 px-5 text-right">Actions</th>
+                <tr className="border-b border-[#EADBCA] bg-[#FAF0DA]/70 text-xs font-bold text-[#57534E] uppercase tracking-wider">
+                  <th className="py-3.5 px-5">Version</th>
+                  <th className="py-3.5 px-5">File Name</th>
+                  <th className="py-3.5 px-5">Uploaded</th>
+                  <th className="py-3.5 px-5">ATS Score</th>
+                  <th className="py-3.5 px-5">Status</th>
+                  <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/80 text-sm text-slate-300">
+              <tbody className="divide-y divide-[#F0E5D4] text-sm text-[#44403C]">
                 {resumes.map((resume) => (
-                  <tr key={resume._id} className="hover:bg-slate-850/40 transition-colors">
-                    <td className="py-3 px-5 text-white font-medium">V{resume.version}</td>
-                    <td className="py-3 px-5 truncate max-w-xs font-medium text-slate-200">{resume.fileName}</td>
-                    <td className="py-3 px-5 text-xs text-slate-400">
+                  <tr key={resume._id} className="hover:bg-[#FAF3E5]/60 transition-colors">
+                    <td className="py-3.5 px-5 text-[#1C1917] font-bold">V{resume.version}</td>
+                    <td className="py-3.5 px-5 truncate max-w-xs font-semibold text-[#1C1917]">{resume.fileName}</td>
+                    <td className="py-3.5 px-5 text-xs text-[#78716C] font-medium">
                       {new Date(resume.createdAt).toLocaleDateString()}
                     </td>
-                    <td className="py-3 px-5">
-                      <span className="font-semibold text-blue-400">{resume.atsAnalysis?.atsScore || 0}</span>
+                    <td className="py-3.5 px-5">
+                      <span className="font-bold text-[#B45309]">{resume.atsAnalysis?.atsScore || 0}</span>
                     </td>
-                    <td className="py-3 px-5">
+                    <td className="py-3.5 px-5">
                       {resume.isActive ? (
-                        <span className="inline-flex items-center gap-1 bg-blue-950/60 border border-blue-800/60 text-blue-400 text-xs px-2 py-0.5 rounded font-medium">
+                        <span className="inline-flex items-center gap-1 bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-xs px-2.5 py-0.5 rounded-lg font-bold">
                           Active
                         </span>
                       ) : (
                         <button
                           type="button"
                           onClick={() => handleSetActive(resume._id)}
-                          className="text-xs text-slate-400 hover:text-white transition-colors cursor-pointer"
+                          className="text-xs text-[#78716C] hover:text-[#1C1917] font-semibold transition-colors cursor-pointer"
                         >
                           Mark Active
                         </button>
                       )}
                     </td>
-                    <td className="py-3 px-5 text-right">
+                    <td className="py-3.5 px-5 text-right">
                       <div className="flex justify-end items-center gap-3">
                         <a
                           href={resume.fileUrl}
                           target="_blank"
                           rel="noreferrer"
-                          className="text-xs text-slate-400 hover:text-white transition-colors"
+                          className="text-xs text-[#57534E] hover:text-[#1C1917] font-bold transition-colors"
                         >
                           View File
                         </a>
                         <button
                           type="button"
                           onClick={() => handleDelete(resume._id)}
-                          className="text-slate-500 hover:text-rose-400 transition-colors cursor-pointer p-1"
+                          className="text-[#A8A29E] hover:text-[#BE123C] transition-colors cursor-pointer p-1"
                           title="Delete version"
                           aria-label="Delete version"
                         >
