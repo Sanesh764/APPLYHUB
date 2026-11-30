@@ -5,10 +5,16 @@ const Resume = require("../models/Resume");
 const aiService = require("../services/ai.service");
 const notificationService = require("../services/notification.service");
 const auditService = require("../services/audit.service");
+const cacheService = require("../services/cache.service");
+const CACHE_KEYS = require("../utils/cacheKeys");
 const { sendSuccess } = require("../utils/response");
 const asyncHandler = require("../utils/asyncHandler");
 const { ValidationError, ConflictError, NotFoundError } = require("../utils/errors");
 const logger = require("../config/logger");
+
+const APPLICATIONS_CACHE_TTL = 600; // 10 minutes
+const ANALYTICS_CACHE_TTL = 600; // 10 minutes
+const COVER_LETTER_CACHE_TTL = 86400; // 24 hours
 
 class ApplicationController {
   /**
@@ -16,9 +22,19 @@ class ApplicationController {
    */
   getApplications = asyncHandler(async (req, res) => {
     const userId = req.user.userId;
+    const cacheKey = CACHE_KEYS.userApplications(userId);
+
+    const cached = await cacheService.get(cacheKey);
+    if (cached) {
+      return sendSuccess(res, "Applications retrieved successfully.", { applications: cached });
+    }
+
     const applications = await Application.find({ userId })
       .populate("jobId")
-      .sort({ updatedAt: -1 });
+      .sort({ updatedAt: -1 })
+      .lean();
+
+    await cacheService.set(cacheKey, applications, APPLICATIONS_CACHE_TTL);
 
     return sendSuccess(res, "Applications retrieved successfully.", { applications });
   });
@@ -91,6 +107,12 @@ class ApplicationController {
       ],
     });
 
+    // Invalidate application pipeline and dashboard caches
+    await Promise.all([
+      cacheService.del(CACHE_KEYS.userApplications(userId)),
+      cacheService.del(CACHE_KEYS.dashboardAnalytics(userId)),
+    ]);
+
     // Dispatch confirmation email (Requirement 8)
     notificationService.sendApplicationConfirmationEmail(
       userId,
@@ -147,7 +169,13 @@ class ApplicationController {
 
     await app.save();
 
-    logger.info(`Application Controller: User ${userId} updated app ${applicationId} status to ${status}`);
+    // Invalidate application pipeline and dashboard analytics caches
+    await Promise.all([
+      cacheService.del(CACHE_KEYS.userApplications(userId)),
+      cacheService.del(CACHE_KEYS.dashboardAnalytics(userId)),
+    ]);
+
+    logger.info(`Application Controller: User ${userId} updated app ${applicationId} status to ${status}. Caches invalidated.`);
 
     // Dispatch alert notifications and emails
     const jobTitle = app.jobId ? app.jobId.title : "Job Opening";
@@ -173,14 +201,21 @@ class ApplicationController {
       throw new ValidationError("Job ID is required.", "jobId");
     }
 
-    const activeResume = await Resume.findOne({ userId, isActive: true });
+    const activeResume = await Resume.findOne({ userId, isActive: true }).lean();
     if (!activeResume) {
       throw new ValidationError("Please upload a resume first to generate cover letters.");
     }
 
-    const job = await Job.findById(jobId);
+    const job = await Job.findById(jobId).lean();
     if (!job) {
       throw new NotFoundError("Job posting not found.");
+    }
+
+    const coverLetterKey = `coverletter:${userId}:${activeResume.version || 1}:${jobId}`;
+    const cachedLetter = await cacheService.get(coverLetterKey);
+    if (cachedLetter) {
+      logger.info(`Application Controller: Cover letter cache HIT for job ${jobId}`);
+      return sendSuccess(res, "Cover letter generated successfully.", { coverLetter: cachedLetter });
     }
 
     const coverLetter = await aiService.generateCoverLetter(
@@ -190,6 +225,8 @@ class ApplicationController {
       job.description
     );
 
+    await cacheService.set(coverLetterKey, coverLetter, COVER_LETTER_CACHE_TTL);
+
     return sendSuccess(res, "Cover letter generated successfully.", { coverLetter });
   });
 
@@ -198,6 +235,14 @@ class ApplicationController {
    */
   getAnalytics = asyncHandler(async (req, res) => {
     const userId = req.user.userId;
+    const cacheKey = CACHE_KEYS.dashboardAnalytics(userId);
+
+    const cached = await cacheService.get(cacheKey);
+    if (cached) {
+      logger.debug(`Dashboard Analytics: Cache HIT for user ${userId}`);
+      return sendSuccess(res, "Analytics compiled successfully.", cached);
+    }
+
     const userObjectId = new mongoose.Types.ObjectId(userId);
 
     // 1. Fetch total counts per status
@@ -224,8 +269,8 @@ class ApplicationController {
     const totalApplications = Object.values(counts).reduce((a, b) => a + b, 0);
 
     // 2. Fetch Active Resume ATS details
-    const activeResume = await Resume.findOne({ userId, isActive: true });
-    const atsScore = activeResume ? activeResume.atsAnalysis.atsScore : 0;
+    const activeResume = await Resume.findOne({ userId, isActive: true }).lean();
+    const atsScore = activeResume?.atsAnalysis?.atsScore || 0;
 
     // 3. Calculate response rate (interviews / applied+pending+rejected+interview+offer)
     const nonSavedCount = totalApplications - counts.saved;
@@ -233,8 +278,7 @@ class ApplicationController {
       ? Math.round(((counts.interview + counts.offer) / nonSavedCount) * 100)
       : 0;
 
-    // 4. Generate weekly timeline data (mocked/grouped by date for the dashboard chart)
-    // Grouping last 7 days of activities
+    // 4. Generate weekly timeline data (grouped by date for the dashboard chart)
     const lastWeek = new Date();
     lastWeek.setDate(lastWeek.getDate() - 7);
 
@@ -264,13 +308,17 @@ class ApplicationController {
       };
     });
 
-    return sendSuccess(res, "Analytics compiled successfully.", {
+    const analyticsData = {
       totalApplications,
       responseRate,
       atsScore,
       counts,
       weeklyTimeline: seedWeekly,
-    });
+    };
+
+    await cacheService.set(cacheKey, analyticsData, ANALYTICS_CACHE_TTL);
+
+    return sendSuccess(res, "Analytics compiled successfully.", analyticsData);
   });
 }
 

@@ -1,0 +1,73 @@
+const Redis = require("ioredis");
+const logger = require("./logger");
+
+const REDIS_ENABLED = process.env.REDIS_ENABLED !== "false";
+const REDIS_URL = process.env.REDIS_URL || "redis://127.0.0.1:6379";
+
+let redisClient = null;
+let isConnected = false;
+
+if (REDIS_ENABLED) {
+  try {
+    redisClient = new Redis(REDIS_URL, {
+      maxRetriesPerRequest: 2,
+      enableReadyCheck: true,
+      autoResubscribe: true,
+      autoResendUnfulfilledCommands: false,
+      connectTimeout: 5000,
+      lazyConnect: false,
+      retryStrategy(times) {
+        if (times > 10) {
+          logger.warn("Redis: Max reconnect attempts reached. Operating in database-fallback mode.");
+          return null; // Stop reconnecting after 10 attempts to avoid spamming logs
+        }
+        const delay = Math.min(times * 150, 3000);
+        logger.info(`Redis: Reconnecting in ${delay}ms (attempt ${times})...`);
+        return delay;
+      },
+    });
+
+    redisClient.on("connect", () => {
+      logger.info("Redis: TCP connection established.");
+    });
+
+    redisClient.on("ready", () => {
+      isConnected = true;
+      logger.info("Redis: Server is ready to receive commands.");
+    });
+
+    redisClient.on("error", (err) => {
+      isConnected = false;
+      // Do not crash the application on Redis errors
+      logger.error(`Redis Error: ${err.message}`);
+    });
+
+    redisClient.on("close", () => {
+      isConnected = false;
+      logger.warn("Redis: Connection closed.");
+    });
+
+    redisClient.on("reconnecting", () => {
+      isConnected = false;
+      logger.info("Redis: Reconnecting...");
+    });
+  } catch (error) {
+    logger.error(`Redis Initialization Error: ${error.message}`);
+    redisClient = null;
+    isConnected = false;
+  }
+} else {
+  logger.info("Redis: Disabled via configuration (REDIS_ENABLED=false).");
+}
+
+/**
+ * Check if Redis is operational and ready to serve commands
+ */
+const isRedisReady = () => {
+  return REDIS_ENABLED && redisClient !== null && isConnected && redisClient.status === "ready";
+};
+
+module.exports = {
+  redisClient,
+  isRedisReady,
+};

@@ -5,6 +5,8 @@ const storageService = require("../services/storage.service");
 const parserService = require("../services/parser.service");
 const aiService = require("../services/ai.service");
 const auditService = require("../services/audit.service");
+const cacheService = require("../services/cache.service");
+const CACHE_KEYS = require("../utils/cacheKeys");
 const { sendSuccess } = require("../utils/response");
 const asyncHandler = require("../utils/asyncHandler");
 const { ValidationError, NotFoundError, FileUploadError } = require("../utils/errors");
@@ -103,6 +105,16 @@ class ResumeController {
       details: { filename: req.file.originalname, version: nextVersion, score: atsAnalysis.atsScore },
     });
 
+    // Invalidate resume, active resume, dashboard analytics, and match caches
+    await Promise.all([
+      cacheService.del(CACHE_KEYS.userResumes(userId)),
+      cacheService.del(CACHE_KEYS.userActiveResume(userId)),
+      cacheService.del(CACHE_KEYS.dashboardAnalytics(userId)),
+      cacheService.delPattern(CACHE_KEYS.patterns.userMatches(userId)),
+      cacheService.delPattern(CACHE_KEYS.patterns.userAnalyses(userId)),
+      cacheService.delPattern(`jobs:search:${userId}:*`),
+    ]);
+
     return sendSuccess(res, "Resume uploaded, parsed, and scored successfully.", { resume }, 201);
   });
 
@@ -111,7 +123,16 @@ class ResumeController {
    */
   getResumes = asyncHandler(async (req, res) => {
     const userId = req.user.userId;
-    const resumes = await Resume.find({ userId }).sort({ version: -1 });
+    const cacheKey = CACHE_KEYS.userResumes(userId);
+
+    const cached = await cacheService.get(cacheKey);
+    if (cached) {
+      return sendSuccess(res, "Resumes retrieved successfully.", { resumes: cached });
+    }
+
+    const resumes = await Resume.find({ userId }).sort({ version: -1 }).lean();
+    await cacheService.set(cacheKey, resumes, 1800); // 30 minutes TTL
+
     return sendSuccess(res, "Resumes retrieved successfully.", { resumes });
   });
 
@@ -147,6 +168,16 @@ class ResumeController {
       }
     }
 
+    // Invalidate caches
+    await Promise.all([
+      cacheService.del(CACHE_KEYS.userResumes(userId)),
+      cacheService.del(CACHE_KEYS.userActiveResume(userId)),
+      cacheService.del(CACHE_KEYS.dashboardAnalytics(userId)),
+      cacheService.delPattern(CACHE_KEYS.patterns.userMatches(userId)),
+      cacheService.delPattern(CACHE_KEYS.patterns.userAnalyses(userId)),
+      cacheService.delPattern(`jobs:search:${userId}:*`),
+    ]);
+
     return sendSuccess(res, "Resume deleted successfully.");
   });
 
@@ -168,6 +199,16 @@ class ResumeController {
     // Activate target
     targetResume.isActive = true;
     await targetResume.save();
+
+    // Invalidate caches
+    await Promise.all([
+      cacheService.del(CACHE_KEYS.userResumes(userId)),
+      cacheService.del(CACHE_KEYS.userActiveResume(userId)),
+      cacheService.del(CACHE_KEYS.dashboardAnalytics(userId)),
+      cacheService.delPattern(CACHE_KEYS.patterns.userMatches(userId)),
+      cacheService.delPattern(CACHE_KEYS.patterns.userAnalyses(userId)),
+      cacheService.delPattern(`jobs:search:${userId}:*`),
+    ]);
 
     return sendSuccess(res, "Active resume updated successfully.", { resume: targetResume });
   });
@@ -196,6 +237,12 @@ class ResumeController {
     // Update document
     resume.atsAnalysis = newAnalysis;
     await resume.save();
+
+    // Invalidate caches
+    await Promise.all([
+      cacheService.del(CACHE_KEYS.userResumes(userId)),
+      cacheService.del(CACHE_KEYS.dashboardAnalytics(userId)),
+    ]);
 
     return sendSuccess(res, `ATS analysis updated for role: ${targetRole}`, { resume });
   });

@@ -1,6 +1,8 @@
 const authService = require("../services/auth.service");
 const tokenService = require("../services/token.service");
 const auditService = require("../services/audit.service");
+const cacheService = require("../services/cache.service");
+const CACHE_KEYS = require("../utils/cacheKeys");
 const { sendSuccess } = require("../utils/response");
 const asyncHandler = require("../utils/asyncHandler");
 const { ValidationError } = require("../utils/errors");
@@ -219,6 +221,9 @@ class AuthController {
 
     await authService.changePassword({ userId, currentPassword, newPassword }, ip, ua, device);
 
+    // Invalidate cached auth user
+    await cacheService.del(CACHE_KEYS.userAuth(userId));
+
     // Clear cookies upon password change since all other sessions are revoked
     res.clearCookie("refreshToken");
 
@@ -269,6 +274,7 @@ class AuthController {
     }
 
     if (req.user) {
+      await cacheService.del(CACHE_KEYS.userAuth(req.user.userId));
       await auditService.logEvent({
         userId: req.user.userId,
         event: "logout",
@@ -293,6 +299,9 @@ class AuthController {
     const device = getClientDevice(req);
 
     await tokenService.revokeAllUserSessions(userId);
+
+    // Invalidate cached auth user
+    await cacheService.del(CACHE_KEYS.userAuth(userId));
 
     await auditService.logEvent({
       userId,

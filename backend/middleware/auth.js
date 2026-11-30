@@ -1,5 +1,7 @@
 const tokenService = require("../services/token.service");
 const User = require("../models/User");
+const cacheService = require("../services/cache.service");
+const CACHE_KEYS = require("../utils/cacheKeys");
 const asyncHandler = require("../utils/asyncHandler");
 const {
   AuthenticationError,
@@ -30,14 +32,32 @@ const protect = asyncHandler(async (req, res, next) => {
     // Verify Access Token (throws jwt errors on failure)
     const decoded = tokenService.verifyAccessToken(token);
 
-    // Get user from database
-    const user = await User.findById(decoded.userId);
+    // Get user from Redis cache first to avoid repeating MongoDB Atlas queries
+    const authKey = CACHE_KEYS.userAuth(decoded.userId);
+    let user = await cacheService.get(authKey);
+
     if (!user) {
-      throw new AuthenticationError("The user belonging to this token no longer exists.");
+      const dbUser = await User.findById(decoded.userId).lean();
+      if (!dbUser) {
+        throw new AuthenticationError("The user belonging to this token no longer exists.");
+      }
+      user = {
+        _id: dbUser._id.toString(),
+        name: dbUser.name,
+        email: dbUser.email,
+        phone: dbUser.phone,
+        role: dbUser.role,
+        isEmailVerified: dbUser.isEmailVerified,
+        isPhoneVerified: dbUser.isPhoneVerified,
+        lockUntil: dbUser.lockUntil,
+        createdAt: dbUser.createdAt,
+      };
+      await cacheService.set(authKey, user, 300); // 5 minutes TTL
     }
 
     // Check if account is locked
-    if (user.isLocked()) {
+    const isLocked = user.lockUntil && new Date(user.lockUntil).getTime() > Date.now();
+    if (isLocked) {
       throw new AuthorizationError("This account is locked. Please try again later.");
     }
 
@@ -47,9 +67,10 @@ const protect = asyncHandler(async (req, res, next) => {
       role: user.role,
       email: user.email,
       phone: user.phone,
+      name: user.name,
     };
 
-    // Attach mongoose document if needed
+    // Attach user document if needed
     req.userDocument = user;
 
     next();

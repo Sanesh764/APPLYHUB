@@ -2,6 +2,7 @@ const cron = require("node-cron");
 const Job = require("../models/Job");
 const jobAggregator = require("./jobAggregator.service");
 const cacheService = require("./cache.service");
+const CACHE_KEYS = require("../utils/cacheKeys");
 const logger = require("../config/logger");
 
 /**
@@ -96,8 +97,10 @@ class CronService {
       }
     }
 
-    // Invalidate in-memory search cache so the next request sees fresh data.
-    cacheService.clear();
+    // Invalidate Redis job caches so the next request sees fresh data.
+    await cacheService.delPattern(CACHE_KEYS.patterns.jobLists);
+    await cacheService.delPattern(CACHE_KEYS.patterns.jobSearches);
+    await cacheService.delPattern(CACHE_KEYS.patterns.jobCurated);
 
     const pruned = await this.pruneStaleJobs();
     logger.info(`Cron Service: Cache refresh complete. Upserted ~${upserted} jobs, pruned ${pruned} stale.`);

@@ -180,7 +180,7 @@ const Login = () => {
 
             {error && (
               <div className="bg-rose-50 border border-rose-200 text-rose-800 rounded-xl p-3.5 text-xs md:text-sm mb-6 font-medium">
-                {error}
+                {typeof error === "string" ? error : error?.message || "An unexpected error occurred."}
               </div>
             )}
 

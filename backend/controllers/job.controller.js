@@ -6,6 +6,7 @@ const aiAnalysisService = require("../services/aiAnalysis.service");
 const aiService = require("../services/ai.service");
 const cacheService = require("../services/cache.service");
 const countryService = require("../services/country.service");
+const CACHE_KEYS = require("../utils/cacheKeys");
 const { sendSuccess } = require("../utils/response");
 const asyncHandler = require("../utils/asyncHandler");
 const { NotFoundError } = require("../utils/errors");
@@ -32,15 +33,15 @@ class JobController {
     const filters = this.parseFilters(req.query);
     const { page, limit } = this.parsePagination(req.query);
 
-    // 1. Serve the aggregated+persisted id list from memory when warm.
-    const cacheKey = `search_${JSON.stringify(filters)}_${userId}`;
-    let jobIds = cacheService.get(cacheKey);
+    // 1. Serve the aggregated+persisted id list from Redis when warm.
+    const cacheKey = CACHE_KEYS.jobSearch(filters, userId);
+    let jobIds = await cacheService.get(cacheKey);
 
     if (!jobIds) {
       const enriched = await jobAggregator.search(filters.query, filters, userId);
       const saved = await this.persistJobs(enriched);
       jobIds = saved.map((d) => d._id.toString());
-      cacheService.set(cacheKey, jobIds, SEARCH_CACHE_TTL);
+      await cacheService.set(cacheKey, jobIds, SEARCH_CACHE_TTL);
     }
 
     // 2. Paginate the ranked id list, then do heavy AI work for the page only.
@@ -63,14 +64,25 @@ class JobController {
     const filters = this.parseFilters(req.query);
     const { page, limit } = this.parsePagination(req.query);
 
-    const mongoQuery = this.buildMongoQuery(filters);
-    const total = await Job.countDocuments(mongoQuery);
-    const jobDocs = await Job.find(mongoQuery)
-      .sort({ postedAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit);
+    const cacheKey = CACHE_KEYS.jobsList(filters, page, limit);
+    const cachedData = await cacheService.get(cacheKey);
+    let jobDocs, total;
 
-    await this.ensureSummaries(jobDocs);
+    if (cachedData) {
+      jobDocs = cachedData.jobDocs;
+      total = cachedData.total;
+    } else {
+      const mongoQuery = this.buildMongoQuery(filters);
+      total = await Job.countDocuments(mongoQuery);
+      jobDocs = await Job.find(mongoQuery)
+        .sort({ postedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+      await this.ensureSummaries(jobDocs);
+      await cacheService.set(cacheKey, { jobDocs, total }, 600); // 10 minutes TTL
+    }
+
     const withMatches = await this.attachMatches(jobDocs, userId);
 
     return sendSuccess(res, "Cached jobs retrieved successfully.", {
@@ -117,14 +129,25 @@ class JobController {
   /** GET /trending — most recent postings across sources. */
   getTrending = asyncHandler(async (req, res) => {
     const { page, limit } = this.parsePagination(req.query);
-    const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+    const cacheKey = CACHE_KEYS.jobsCurated("trending", page, limit);
+    const cached = await cacheService.get(cacheKey);
+    let jobDocs, total;
 
-    const query = { postedAt: { $gte: cutoff } };
-    const total = await Job.countDocuments(query);
-    const jobDocs = await Job.find(query)
-      .sort({ postedAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit);
+    if (cached) {
+      jobDocs = cached.jobDocs;
+      total = cached.total;
+    } else {
+      const cutoff = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000);
+      const query = { postedAt: { $gte: cutoff } };
+      total = await Job.countDocuments(query);
+      jobDocs = await Job.find(query)
+        .sort({ postedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+      await this.ensureSummaries(jobDocs);
+      await cacheService.set(cacheKey, { jobDocs, total }, 600);
+    }
 
     const withMatches = await this.attachMatches(jobDocs, req.user.userId);
     return sendSuccess(res, "Trending jobs retrieved successfully.", {
@@ -136,12 +159,24 @@ class JobController {
   /** GET /remote — remote-only listings. */
   getRemoteJobs = asyncHandler(async (req, res) => {
     const { page, limit } = this.parsePagination(req.query);
-    const query = { remoteType: "remote" };
-    const total = await Job.countDocuments(query);
-    const jobDocs = await Job.find(query)
-      .sort({ postedAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit);
+    const cacheKey = CACHE_KEYS.jobsCurated("remote", page, limit);
+    const cached = await cacheService.get(cacheKey);
+    let jobDocs, total;
+
+    if (cached) {
+      jobDocs = cached.jobDocs;
+      total = cached.total;
+    } else {
+      const query = { remoteType: "remote" };
+      total = await Job.countDocuments(query);
+      jobDocs = await Job.find(query)
+        .sort({ postedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+      await this.ensureSummaries(jobDocs);
+      await cacheService.set(cacheKey, { jobDocs, total }, 600);
+    }
 
     const withMatches = await this.attachMatches(jobDocs, req.user.userId);
     return sendSuccess(res, "Remote jobs retrieved successfully.", {
@@ -153,12 +188,24 @@ class JobController {
   /** GET /salary — jobs with a known salary, highest first. */
   getSalaryJobs = asyncHandler(async (req, res) => {
     const { page, limit } = this.parsePagination(req.query);
-    const query = { $or: [{ salaryMin: { $ne: null } }, { salaryMax: { $ne: null } }] };
-    const total = await Job.countDocuments(query);
-    const jobDocs = await Job.find(query)
-      .sort({ salaryMax: -1, salaryMin: -1, postedAt: -1 })
-      .skip((page - 1) * limit)
-      .limit(limit);
+    const cacheKey = CACHE_KEYS.jobsCurated("salary", page, limit);
+    const cached = await cacheService.get(cacheKey);
+    let jobDocs, total;
+
+    if (cached) {
+      jobDocs = cached.jobDocs;
+      total = cached.total;
+    } else {
+      const query = { $or: [{ salaryMin: { $ne: null } }, { salaryMax: { $ne: null } }] };
+      total = await Job.countDocuments(query);
+      jobDocs = await Job.find(query)
+        .sort({ salaryMax: -1, salaryMin: -1, postedAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit);
+
+      await this.ensureSummaries(jobDocs);
+      await cacheService.set(cacheKey, { jobDocs, total }, 600);
+    }
 
     const withMatches = await this.attachMatches(jobDocs, req.user.userId);
     return sendSuccess(res, "Jobs with salary details retrieved successfully.", {
@@ -191,10 +238,15 @@ class JobController {
     const userId = req.user.userId;
     const { jobId } = req.params;
 
-    const job = await Job.findById(jobId);
-    if (!job) throw new NotFoundError("Job posting not found.");
+    const cacheKey = CACHE_KEYS.jobDetail(jobId);
+    let job = await cacheService.get(cacheKey);
 
-    await this.ensureSummaries([job]);
+    if (!job) {
+      job = await Job.findById(jobId);
+      if (!job) throw new NotFoundError("Job posting not found.");
+      await this.ensureSummaries([job]);
+      await cacheService.set(cacheKey, job, 3600); // 1 hour static cache
+    }
 
     const resume = await Resume.findOne({ userId, isActive: true });
     let match = null;
@@ -432,8 +484,9 @@ class JobController {
 
   /** Compute or read a cached per-user match for a single job. */
   async getMatchForJob(userId, resume, jobDoc) {
-    const key = `match_${userId}_${resume.version || 1}_${jobDoc._id}`;
-    const cached = cacheService.get(key);
+    const jobId = jobDoc._id ? jobDoc._id.toString() : jobDoc.id;
+    const key = CACHE_KEYS.aiMatch(userId, resume.version || 1, jobId);
+    const cached = await cacheService.get(key);
     if (cached) return cached;
 
     try {
@@ -451,7 +504,7 @@ class JobController {
         prepRoadmap: m.prepRoadmap || [],
         learningResources: m.learningResources || [],
       };
-      cacheService.set(key, match, MATCH_CACHE_TTL);
+      await cacheService.set(key, match, MATCH_CACHE_TTL);
       return match;
     } catch (err) {
       logger.error(`Job Controller: match failed for ${jobDoc._id}: ${err.message}`);

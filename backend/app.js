@@ -18,6 +18,8 @@ const applicationRoutes = require("./routes/application.routes");
 const notificationRoutes = require("./routes/notification.routes");
 const aiRoutes = require("./routes/ai.routes");
 const systemRoutes = require("./routes/system.routes");
+const { required } = require("zod/mini");
+
 
 const app = express();
 
@@ -27,19 +29,33 @@ app.use(helmet());
 
 // 2. CORS configuration (allowing credentials for secure HttpOnly cookie exchange)
 const allowedOrigins = [
-  process.env.FRONTEND_URL || "http://localhost:5173",
-  "http://127.0.0.1:5173","https://main.ddzv29gajckkr.amplifyapp.com",
-];
+  process.env.FRONTEND_URL,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "http://localhost:5174",
+  "http://127.0.0.1:5174",
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "https://main.ddzv29gajckkr.amplifyapp.com",
+].filter(Boolean);
+
+const isOriginAllowed = (origin) => {
+  if (!origin) return true; // Mobile apps, curl, server-to-server
+  // Allow any localhost or 127.0.0.1 port in development (e.g., 5173, 5174, 4173, 3000)
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+    return true;
+  }
+  return allowedOrigins.includes(origin);
+};
 
 app.use(
   cors({
     origin: function (origin, callback) {
-      // Allow requests with no origin (like mobile apps or curl requests)
-      if (!origin) return callback(null, true);
-      if (allowedOrigins.indexOf(origin) !== -1) {
+      if (isOriginAllowed(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("CORS Policy Violation: Origin not allowed"), false);
+      logger.warn(`CORS: Disallowed origin "${origin}"`);
+      return callback(null, false);
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH"],

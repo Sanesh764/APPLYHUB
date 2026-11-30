@@ -62,13 +62,14 @@ api.interceptors.response.use(
   async (error) => {
     const originalRequest = error.config;
 
-    // Check if error is 401, not already retried, and not a login/signup attempt
+    // Check if error is 401, not already retried, and not a login/signup/refresh attempt
     if (
       error.response &&
       error.response.status === 401 &&
       !originalRequest._retry &&
       !originalRequest.url.includes("/auth/login") &&
-      !originalRequest.url.includes("/auth/signup")
+      !originalRequest.url.includes("/auth/signup") &&
+      !originalRequest.url.includes("/auth/refresh-token")
     ) {
       if (isRefreshing) {
         // Queue this request while token is refreshing

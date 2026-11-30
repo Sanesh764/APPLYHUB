@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const aiService = require("../services/ai.service");
 const emailService = require("../services/email.service");
+const cacheService = require("../services/cache.service");
 const { sendSuccess } = require("../utils/response");
 const asyncHandler = require("../utils/asyncHandler");
 const logger = require("../config/logger");
@@ -74,6 +75,10 @@ class SystemController {
       // MongoDB Status
       const mongoStatus = mongoose.connection.readyState === 1 ? "healthy" : "unhealthy";
 
+      // Redis Status
+      const cacheStats = cacheService.getStats();
+      const redisStatus = cacheStats.connected ? "healthy" : (process.env.REDIS_ENABLED === "false" ? "disabled" : "unhealthy");
+
       // Cloudinary Status
       let cloudinaryStatus = "healthy";
       if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY) {
@@ -91,6 +96,7 @@ class SystemController {
         arbeitnowStatus,
         remotiveStatus,
         mongoStatus,
+        redisStatus,
         smtpStatus,
         cloudinaryStatus,
       ];
@@ -108,6 +114,8 @@ class SystemController {
         arbeitnow: arbeitnowStatus,
         remotive: remotiveStatus,
         mongodb: mongoStatus,
+        redis: redisStatus,
+        cacheStats,
         smtp: smtpStatus,
         cloudinary: cloudinaryStatus,
         overallHealthScore: `${overallHealthScore}%`,
