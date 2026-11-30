@@ -224,33 +224,43 @@ ApplyHub/
 
 ---
 
-## 🚀 Local Setup & Installation
+## 🚀 Quick Start — One-Command Docker Setup (Recommended)
 
-### Prerequisites
-- **Node.js**: `v20.x` or later
-- **MongoDB**: Local MongoDB or free MongoDB Atlas cluster connection string
-- **Redis**: Local Redis server or Docker
+Any developer can run the entire ApplyHub ecosystem (**Redis 7**, **Express Backend**, and **React 19 Nginx Frontend**) with identical environments and zero configuration friction:
+
+```bash
+# 1. Clone repository
+git clone https://github.com/Sanesh764/APPLYHUB.git
+cd ApplyHub
+
+# 2. Copy root environment template
+cp .env.example .env
+
+# 3. Spin up all containers in detached mode
+docker compose up -d --build
+```
+
+### Container Status & Access Points:
+- **Frontend SPA (Nginx)**: [`http://localhost:5173`](http://localhost:5173)
+- **Backend API Gateway**: [`http://localhost:8080/api/v1`](http://localhost:8080/api/v1)
+- **System Health Endpoint**: [`http://localhost:8080/api/v1/system/health`](http://localhost:8080/api/v1/system/health)
+- **Redis Cache**: `localhost:6379`
+
+To view live logs across services:
+```bash
+docker compose logs -f
+```
+
+To stop containers:
+```bash
+docker compose down
+```
 
 ---
 
-### Step 1: Start Redis
+## 🛠 Manual Local Setup (Without Docker)
 
-#### Using Docker Compose (Recommended):
-```bash
-cd backend
-docker compose up -d
-```
-
-#### Or using Docker directly:
-```bash
-docker run -d --name Applyhub-redis -p 6379:6379 redis:7-alpine
-```
-
-#### Verify Redis is running:
-```bash
-docker exec -it Applyhub-redis redis-cli ping
-# Expected output: PONG
-```
+If you prefer to run services individually on bare metal:
 
 ---
 
