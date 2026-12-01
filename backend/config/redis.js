@@ -1,8 +1,11 @@
 const Redis = require("ioredis");
 const logger = require("./logger");
 
-const REDIS_ENABLED = process.env.REDIS_ENABLED !== "false";
 const REDIS_URL = process.env.REDIS_URL || "redis://127.0.0.1:6379";
+const isLocalRedisUrl = /^redis:\/\/(localhost|127\.0\.0\.1)/i.test(REDIS_URL);
+const REDIS_ENABLED =
+  process.env.REDIS_ENABLED !== "false" &&
+  !(process.env.VERCEL && (!process.env.REDIS_URL || isLocalRedisUrl));
 
 let redisClient = null;
 let isConnected = false;

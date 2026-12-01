@@ -19,7 +19,7 @@ Built with **React 19**, **Node.js**, **Express**, **MongoDB Atlas**, an **in-me
 
 ## 🔗 Live Application & API Endpoints
 
-- **Live Web Application**: [https://main.ddzv29gajckkr.amplifyapp.com](https://main.ddzv29gajckkr.amplifyapp.com)
+- **Live Web Application**: [https://applyhub-five.vercel.app/login](https://applyhub-five.vercel.app/login)
 - **Local Web Frontend**: `http://localhost:5173`
 - **Backend API Base**: `http://localhost:8080/api/v1`
 - **Real-Time System Health**: `http://localhost:8080/api/v1/system/health`

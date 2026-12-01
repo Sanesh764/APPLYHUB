@@ -36,27 +36,31 @@ const fileFormat = winston.format.combine(
   winston.format.json()
 );
 
-// Transports configuration
-const transports = [
-  // Write all logs with importance level of `error` or less to `error.log`
-  new winston.transports.File({
-    filename: path.join(__dirname, "../logs/error.log"),
-    level: "error",
-    format: fileFormat,
-  }),
-  // Write all logs with importance level of `info` or less to `combined.log`
-  new winston.transports.File({
-    filename: path.join(__dirname, "../logs/combined.log"),
-    format: fileFormat,
-  }),
-  // Separate file transport for audit logs
-  new winston.transports.File({
-    filename: path.join(__dirname, "../logs/audit.log"),
-    level: "info",
-    format: fileFormat,
-    label: "audit",
-  }),
-];
+// Transports configuration (File transports only when not running on Vercel's read-only FS)
+const transports = [];
+
+if (!process.env.VERCEL) {
+  transports.push(
+    // Write all logs with importance level of `error` or less to `error.log`
+    new winston.transports.File({
+      filename: path.join(__dirname, "../logs/error.log"),
+      level: "error",
+      format: fileFormat,
+    }),
+    // Write all logs with importance level of `info` or less to `combined.log`
+    new winston.transports.File({
+      filename: path.join(__dirname, "../logs/combined.log"),
+      format: fileFormat,
+    }),
+    // Separate file transport for audit logs
+    new winston.transports.File({
+      filename: path.join(__dirname, "../logs/audit.log"),
+      level: "info",
+      format: fileFormat,
+      label: "audit",
+    })
+  );
+}
 
 // If we are in development mode, log to console with formatting
 if (process.env.NODE_ENV !== "production") {

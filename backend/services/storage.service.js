@@ -15,7 +15,9 @@ const { FileUploadError } = require("../utils/errors");
  */
 class LocalStorageAdapter {
   constructor() {
-    this.uploadDir = path.join(__dirname, "../public/uploads");
+    this.uploadDir = process.env.VERCEL
+      ? path.join("/tmp", "uploads")
+      : path.join(__dirname, "../public/uploads");
     // Ensure upload directory exists synchronously on initialization
     const fsSync = require("fs");
     if (!fsSync.existsSync(this.uploadDir)) {
