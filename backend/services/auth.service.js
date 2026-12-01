@@ -71,7 +71,9 @@ class AuthService {
       expiresAt: new Date(Date.now() + EMAIL_VERIFY_EXPIRY_MS),
     });
 
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const frontendUrl =
+      process.env.FRONTEND_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:5173");
     const verificationUrl = `${frontendUrl}/verify-email?token=${verificationCode}&email=${encodeURIComponent(email)}`;
 
     // Send verification email
@@ -415,7 +417,9 @@ class AuthService {
       expiresAt: new Date(Date.now() + LOCK_TIME_MS),
     });
 
-    const frontendUrl = process.env.FRONTEND_URL || "http://localhost:5173";
+    const frontendUrl =
+      process.env.FRONTEND_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:5173");
     const resetUrl = `${frontendUrl}/reset-password?token=${resetToken}&email=${encodeURIComponent(email)}`;
 
     await emailService.sendPasswordResetEmail(email, user.name, resetUrl);

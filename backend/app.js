@@ -5,6 +5,8 @@ const helmet = require("helmet");
 const compression = require("compression");
 const cookieParser = require("cookie-parser");
 const useragent = require("express-useragent");
+const connectDB = require("./config/db");
+const logger = require("./config/logger");
 const { apiLimiter } = require("./middleware/rateLimiter");
 const errorHandler = require("./middleware/errorHandler");
 const notFoundHandler = require("./middleware/notFound");
@@ -18,10 +20,11 @@ const applicationRoutes = require("./routes/application.routes");
 const notificationRoutes = require("./routes/notification.routes");
 const aiRoutes = require("./routes/ai.routes");
 const systemRoutes = require("./routes/system.routes");
-const { required } = require("zod/mini");
-
 
 const app = express();
+
+// Trust Vercel / reverse-proxy headers for accurate client IP & rate limiting
+app.set("trust proxy", 1);
 
 // 1. Security HTTP Headers
 
@@ -30,6 +33,8 @@ app.use(helmet());
 // 2. CORS configuration (allowing credentials for secure HttpOnly cookie exchange)
 const allowedOrigins = [
   process.env.FRONTEND_URL,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+  process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : null,
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://localhost:5174",
@@ -76,7 +81,17 @@ app.use(cookieParser());
 // 6. User Agent Parser (helps identify client devices)
 app.use(useragent.express());
 
-// 7. Global API Rate Limiter
+// 7. Ensure MongoDB is connected on serverless cold starts
+app.use(async (req, res, next) => {
+  try {
+    await connectDB();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
+// 8. Global API Rate Limiter
 app.use("/api/", apiLimiter);
 
 // Serve static upload files

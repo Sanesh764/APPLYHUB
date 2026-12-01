@@ -1,10 +1,11 @@
 import axios from "axios";
 
 // Base API configuration.
-// VITE_API_URL should be the backend HOST only (e.g. "http://localhost:8080"
-// or "https://your-backend.com"); the "/api/v1" version prefix is appended
-// here so every call site can use clean relative paths like "/auth/login/email".
-const API_ROOT = (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/+$/, "");
+// On Vercel (or Vite dev proxy), frontend and backend share the same origin,
+// so omitting VITE_API_URL defaults to relative "/api/v1" (routed via "/api/(.*)").
+// Set VITE_API_URL to a backend host (e.g. "http://localhost:8080") only when
+// targeting a separate origin.
+const API_ROOT = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
 const API_URL = `${API_ROOT}/api/v1`;
 
 const api = axios.create({
