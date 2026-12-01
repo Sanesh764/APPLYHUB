@@ -1,11 +1,13 @@
 const mongoose = require("mongoose");
 const logger = require("./logger");
 
-const dns=require("dns");
-dns.setServers([
-  '1.1.1.1',
-  '8.8.8.8'
-]);
+const dns = require("dns");
+if (!process.env.VERCEL) {
+  dns.setServers([
+    "1.1.1.1",
+    "8.8.8.8",
+  ]);
+}
 const connectDB = async () => {
   if (mongoose.connection.readyState >= 1) {
     return;
