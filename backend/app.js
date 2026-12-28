@@ -31,10 +31,17 @@ app.set("trust proxy", 1);
 app.use(helmet());
 
 // 2. CORS configuration (allowing credentials for secure HttpOnly cookie exchange)
+const configuredOrigins = [
+  ...(process.env.FRONTEND_URL || "").split(","),
+  ...(process.env.CORS_ORIGIN || "").split(","),
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "",
+  process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : "",
+]
+  .map((o) => o.trim().replace(/\/+$/, ""))
+  .filter(Boolean);
+
 const allowedOrigins = [
-  process.env.FRONTEND_URL,
-  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
-  process.env.VERCEL_BRANCH_URL ? `https://${process.env.VERCEL_BRANCH_URL}` : null,
+  ...configuredOrigins,
   "http://localhost:5173",
   "http://127.0.0.1:5173",
   "http://localhost:5174",
@@ -42,15 +49,24 @@ const allowedOrigins = [
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   "https://main.ddzv29gajckkr.amplifyapp.com",
-].filter(Boolean);
+  "https://applyhub-tau.vercel.app",
+];
 
 const isOriginAllowed = (origin) => {
   if (!origin) return true; // Mobile apps, curl, server-to-server
+  const normalizedOrigin = origin.replace(/\/+$/, "");
   // Allow any localhost or 127.0.0.1 port in development (e.g., 5173, 5174, 4173, 3000)
-  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin)) {
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(normalizedOrigin)) {
     return true;
   }
-  return allowedOrigins.includes(origin);
+  // Allow deployed Amplify and Vercel frontend previews/deployments
+  if (
+    /^https:\/\/[a-z0-9-]+\.amplifyapp\.com$/i.test(normalizedOrigin) ||
+    /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(normalizedOrigin)
+  ) {
+    return true;
+  }
+  return allowedOrigins.includes(normalizedOrigin);
 };
 
 app.use(

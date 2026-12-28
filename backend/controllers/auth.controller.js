@@ -21,15 +21,25 @@ const getClientDevice = (req) => {
   return req.headers["user-agent"] || "Unknown Device";
 };
 
-// Helper to set cookie
-const setRefreshTokenCookie = (res, token) => {
+// Helper to set/clear cookie (SameSite=None + Secure in production for cross-origin frontend support)
+const getRefreshCookieOptions = () => {
   const isProd = process.env.NODE_ENV === "production";
-  res.cookie("refreshToken", token, {
+  return {
     httpOnly: true,
-    secure: isProd, // True in production, false for local testing over HTTP
-    sameSite: isProd ? "Strict" : "Lax",
+    secure: isProd,
+    sameSite: isProd ? "None" : "Lax",
+  };
+};
+
+const setRefreshTokenCookie = (res, token) => {
+  res.cookie("refreshToken", token, {
+    ...getRefreshCookieOptions(),
     maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days matching token expiry
   });
+};
+
+const clearRefreshTokenCookie = (res) => {
+  res.clearCookie("refreshToken", getRefreshCookieOptions());
 };
 
 class AuthController {
@@ -225,7 +235,7 @@ class AuthController {
     await cacheService.del(CACHE_KEYS.userAuth(userId));
 
     // Clear cookies upon password change since all other sessions are revoked
-    res.clearCookie("refreshToken");
+    clearRefreshTokenCookie(res);
 
     return sendSuccess(res, "Password changed successfully. Please log in again.");
   });
@@ -255,7 +265,7 @@ class AuthController {
       return sendSuccess(res, "Token refreshed successfully", { accessToken });
     } catch (error) {
       // Clear the (now invalid) cookie before surfacing the error.
-      res.clearCookie("refreshToken");
+      clearRefreshTokenCookie(res);
       throw error;
     }
   });
@@ -285,7 +295,7 @@ class AuthController {
       });
     }
 
-    res.clearCookie("refreshToken");
+    clearRefreshTokenCookie(res);
     return sendSuccess(res, "Logged out successfully from current device.");
   });
 
@@ -312,7 +322,7 @@ class AuthController {
       device,
     });
 
-    res.clearCookie("refreshToken");
+    clearRefreshTokenCookie(res);
     return sendSuccess(res, "Logged out successfully from all devices.");
   });
 

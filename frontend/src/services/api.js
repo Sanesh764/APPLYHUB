@@ -5,7 +5,15 @@ import axios from "axios";
 // so omitting VITE_API_URL defaults to relative "/api/v1" (routed via "/api/(.*)").
 // Set VITE_API_URL to a backend host (e.g. "http://localhost:8080") only when
 // targeting a separate origin.
-const API_ROOT = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+const normalizeApiRoot = (rawUrl) => {
+  if (!rawUrl) return "";
+  return rawUrl
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/api(?:\/v1)?$/i, "");
+};
+
+const API_ROOT = normalizeApiRoot(import.meta.env.VITE_API_URL);
 const API_URL = `${API_ROOT}/api/v1`;
 
 const api = axios.create({
