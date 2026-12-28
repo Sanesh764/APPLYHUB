@@ -1,6 +1,27 @@
-const pdfParse = require("pdf-parse");
 const mammoth = require("mammoth");
 const logger = require("../config/logger");
+
+let cachedPdfParse = null;
+
+function loadPdfParse() {
+  if (!cachedPdfParse) {
+    // Vercel serverless bundle mein @napi-rs/canvas missing hone par fallback polyfill
+    if (typeof globalThis.DOMMatrix === "undefined") {
+      globalThis.DOMMatrix = class DOMMatrix {
+        constructor() {
+          this.a = 1;
+          this.b = 0;
+          this.c = 0;
+          this.d = 1;
+          this.e = 0;
+          this.f = 0;
+        }
+      };
+    }
+    cachedPdfParse = require("pdf-parse");
+  }
+  return cachedPdfParse;
+}
 
 class ParserService {
   /**
@@ -42,6 +63,8 @@ class ParserService {
       throw new Error("The PDF document is empty.");
     }
 
+    const pdfParse = loadPdfParse();
+
     try {
       // 1. Convert Buffer to Uint8Array as required by newer PDFJS-based parsers
       const uint8Array = new Uint8Array(fileBuffer);
@@ -60,13 +83,13 @@ class ParserService {
       logger.error("Parser Service: PDF parsing error details", { error: error.message, stack: error.stack });
 
       // Handle specific exceptions from pdf-parse 2.x
-      if (error.name === "PasswordException" || error instanceof pdfParse.PasswordException) {
+      if (error.name === "PasswordException" || (pdfParse.PasswordException && error instanceof pdfParse.PasswordException)) {
         throw new Error("The PDF document is password-protected. Please unlock the file and try again.");
       }
-      if (error.name === "InvalidPDFException" || error instanceof pdfParse.InvalidPDFException) {
+      if (error.name === "InvalidPDFException" || (pdfParse.InvalidPDFException && error instanceof pdfParse.InvalidPDFException)) {
         throw new Error("The document is not a valid PDF or is corrupted.");
       }
-      if (error.name === "FormatError" || error instanceof pdfParse.FormatError) {
+      if (error.name === "FormatError" || (pdfParse.FormatError && error instanceof pdfParse.FormatError)) {
         throw new Error("The PDF document format is invalid or unsupported.");
       }
       
