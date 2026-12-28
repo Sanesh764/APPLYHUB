@@ -1,0 +1,25 @@
+{
+  "name": "applyhub",
+  "version": "1.0.0",
+  "description": "![ApplyHub Banner](https://via.placeholder.com/1200x320/1C1917/FFF4DE?text=ApplyHub+%E2%80%94+Professional+Career+%26+Application+Workspace)",
+  "main": "nginx.js",
+  "directories": {
+    "doc": "docs"
+  },
+   "scripts": {
+    "nginx:start": "node nginx.js start",
+    "nginx:reload": "node nginx.js reload",
+    "nginx:test": "node nginx.js test",
+    "nginx:stop": "node nginx.js stop"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Sanesh764/APPLYHUB.git"
+  },
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Sanesh764/APPLYHUB/issues"
+  },
+  "homepage": "https://github.com/Sanesh764/APPLYHUB#readme"
+}
