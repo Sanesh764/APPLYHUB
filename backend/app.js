@@ -128,6 +128,11 @@ app.get("/health", (req, res) => {
   res.status(200).json({ status: "UP", timestamp: new Date() });
 });
 
+app.get("/", (req, res) => {
+  res.status(200).json({ success: true, message: "ApplyHub API is running" });
+});
+
+
 // 9. Handle undefined routes (typed 404 → central handler)
 app.use(notFoundHandler);
 
